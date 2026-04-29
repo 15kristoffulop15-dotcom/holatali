@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hol a Tali?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070f;--s1:#0d0d1a;--s2:#15152a;--s3:#1c1c35;--brd:#ffffff0d;--brd2:#ffffff1a;--brd3:#ffffff2a;--cyan:#00f5d4;--pink:#ff2d78;--yellow:#f5e642;--purple:#b44fff;--txt:#e0e0f5;--muted:#60609a;--muted2:#9090c0;--fh:'Syne',sans-serif;--fb:'Poppins',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{cursor:pointer;font-family:var(--fb)}input,textarea,select{font-family:var(--fb)}img{display:block}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,7,15,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--brd2);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--fh);font-size:1.25rem;font-weight:800;color:#fff;cursor:pointer;letter-spacing:-.5px;white-space:nowrap}
+.nav-logo em{color:var(--pink);text-shadow:0 0 18px var(--pink);font-style:normal}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-btn{background:none;border:none;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 13px;border-radius:5px;transition:color .2s,background .2s;white-space:nowrap}
+.nav-btn:hover,.nav-btn.on{color:var(--txt);background:var(--brd2)}
+.page{display:none}.page.on{display:block}
+#page-home{position:fixed;inset:0;z-index:1}#map{width:100%;height:100%}
+.map-ui{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;width:100%;padding:0 16px}
+.map-search-row{pointer-events:all;display:flex;align-items:center;background:rgba(7,7,15,.92);backdrop-filter:blur(20px);border:1px solid var(--brd3);border-radius:40px;padding:10px 20px;gap:10px;width:460px;max-width:100%;box-shadow:0 8px 40px rgba(0,0,0,.7),0 0 0 1px rgba(255,45,120,.08);transition:border-color .2s,box-shadow .2s}
+.map-search-row:focus-within{border-color:var(--pink);box-shadow:0 8px 40px rgba(0,0,0,.7),0 0 20px rgba(255,45,120,.18)}
+.map-search-row input{background:none;border:none;outline:none;color:var(--txt);font-size:14.5px;width:100%;}
+.map-search-row input::placeholder{color:var(--muted)}
+.map-filters{pointer-events:all;display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.mf{background:rgba(7,7,15,.88);backdrop-filter:blur(10px);border:1px solid var(--brd2);color:var(--muted);font-size:12.5px;font-weight:500;padding:5px 14px;border-radius:20px;transition:all .2s}
+.mf:hover,.mf.on{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(0,245,212,.2)}
+.mcard{position:absolute;z-index:600;width:282px;background:var(--s1);border:1px solid var(--brd3);border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.85);display:none}
+.mcard.show{display:block;animation:popIn .18s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.mcard-img{width:100%;height:140px;object-fit:cover;background:var(--s2)}
+.mcard-body{padding:13px 15px}
+.mcard-type{font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+.mcard-name{font-family:var(--fh);font-size:1.08rem;font-weight:700;color:#fff;margin-bottom:6px}
+.mcard-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:11px}
+.mcard-tag{font-size:11px;color:var(--muted2);background:var(--s2);padding:2px 8px;border-radius:10px}
+.mcard-cta{display:block;width:100%;padding:9px;background:var(--pink);color:#fff;border:none;border-radius:6px;font-size:12.5px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;transition:box-shadow .2s,opacity .2s}
+.mcard-cta:hover{box-shadow:0 0 20px rgba(255,45,120,.45);opacity:.9}
+.mcard-x{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);border:none;color:#fff;width:27px;height:27px;border-radius:50%;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pw{max-width:1080px;margin:0 auto;padding:80px 22px 80px}
+.ph{margin-bottom:36px}
+.pt{font-family:var(--fh);font-size:clamp(1.9rem,5vw,3.2rem);font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:6px}
+.pt em{color:var(--pink);font-style:normal}
+.ps{color:var(--muted);font-size:14.5px}
+.sbar{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+.si{flex:1;min-width:180px;background:var(--s1);border:1px solid var(--brd2);color:var(--txt);padding:10px 15px;border-radius:7px;font-size:13.5px;outline:none;transition:border-color .2s}
+.si:focus{border-color:var(--pink)}.si::placeholder{color:var(--muted)}
+.ss{background:var(--s1);border:1px solid var(--brd2);color:var(--txt);padding:10px 15px;border-radius:7px;font-size:13.5px;outline:none;min-width:145px;cursor:pointer}
+.ss option{background:var(--s1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.vc{background:var(--s1);border:1px solid var(--brd);border-radius:12px;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s;cursor:pointer}
+.vc:hover{transform:translateY(-5px);border-color:var(--brd3);box-shadow:0 14px 44px rgba(0,0,0,.45)}
+.vc-img{width:100%;height:185px;object-fit:cover;background:var(--s2)}
+.vc-body{padding:15px}
+.vc-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:7px}
+.vc-name{font-family:var(--fh);font-size:1.08rem;font-weight:700;color:#fff;flex:1;margin-right:8px}
+.pbadge{font-size:9.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 7px;border-radius:3px;flex-shrink:0;white-space:nowrap}
+.p1{background:rgba(0,245,212,.12);color:var(--cyan);border:1px solid rgba(0,245,212,.3)}
+.p2{background:rgba(255,45,120,.12);color:var(--pink);border:1px solid rgba(255,45,120,.3)}
+.p3{background:rgba(245,230,66,.12);color:var(--yellow);border:1px solid rgba(245,230,66,.3)}
+.vc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.tag{font-size:11px;padding:2px 9px;border-radius:10px;color:var(--muted2);background:var(--s2)}
+.tag-p{color:var(--pink);background:rgba(255,45,120,.1)}.tag-c{color:var(--cyan);background:rgba(0,245,212,.1)}
+.vc-cta{display:block;width:100%;padding:9px 15px;background:transparent;border:1px solid var(--brd2);color:var(--txt);font-size:12.5px;font-weight:600;text-align:center;border-radius:6px;transition:all .2s;text-transform:uppercase;letter-spacing:.4px;cursor:pointer}
+.vc-cta:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px rgba(255,45,120,.14)}
+#page-venue{padding-top:58px}
+.vhero{width:100%;height:48vh;object-fit:cover;background:var(--s2)}
+.vdw{max-width:1080px;margin:0 auto;padding:36px 22px 80px}
+.vd-grid{display:grid;grid-template-columns:1fr 370px;gap:30px;align-items:start}
+.vd-title{font-family:var(--fh);font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;color:#fff;letter-spacing:-1px;margin-bottom:11px}
+.vd-htags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px}
+.vd-desc{color:var(--muted2);font-size:14.5px;line-height:1.85;margin-bottom:28px}
+.vd-cta{display:inline-block;padding:13px 30px;background:var(--pink);color:#fff;border:none;border-radius:6px;font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;transition:box-shadow .2s,transform .2s;cursor:pointer}
+.vd-cta:hover{box-shadow:0 0 30px rgba(255,45,120,.45);transform:translateY(-2px)}
+.vd-sidebar{position:sticky;top:72px}
+.vmap-box{border-radius:11px;overflow:hidden;height:265px;border:1px solid var(--brd2);margin-bottom:14px}
+.vinfo{background:var(--s1);border:1px solid var(--brd);border-radius:11px;padding:18px}
+.vinfo-row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--brd);font-size:13.5px}
+.vinfo-row:last-child{border-bottom:none}
+.vinfo-lbl{color:var(--muted);min-width:95px;font-size:12.5px;flex-shrink:0}.vinfo-val{color:var(--txt)}
+.sec-title{font-family:var(--fh);font-size:1.45rem;font-weight:700;color:#fff;margin-bottom:18px;margin-top:36px}
+.ec{background:var(--s1);border:1px solid var(--brd);border-radius:10px;padding:18px;display:flex;gap:14px;align-items:flex-start;margin-bottom:11px;transition:border-color .2s}
+.ec:hover{border-color:var(--brd2)}
+.edate{background:var(--s2);border-radius:8px;padding:9px;text-align:center;min-width:50px;flex-shrink:0}
+.edate-d{font-family:var(--fh);font-size:1.45rem;font-weight:800;color:#fff;line-height:1}
+.edate-m{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:2px}
+.econt{flex:1;min-width:0}.evname{font-size:11.5px;color:var(--pink);font-weight:600;margin-bottom:3px}
+.etitle{font-family:var(--fh);font-size:1.06rem;font-weight:700;color:#fff;margin-bottom:5px}
+.edesc{font-size:12.5px;color:var(--muted2);margin-bottom:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.emeta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.bfree{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:3px;background:rgba(0,245,212,.12);color:var(--cyan);border:1px solid rgba(0,245,212,.3)}
+.bpaid{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:3px;background:rgba(255,45,120,.12);color:var(--pink);border:1px solid rgba(255,45,120,.3)}
+.etime{font-size:12px;color:var(--muted)}
+.elink{background:none;border:1px solid var(--brd2);color:var(--txt);padding:6px 13px;border-radius:4px;font-size:12px;font-weight:600;transition:all .2s;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex-shrink:0;cursor:pointer}
+.elink:hover{border-color:var(--cyan);color:var(--cyan)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.cintro{color:var(--muted2);font-size:14.5px;line-height:1.85;margin-bottom:28px}
+.fg{margin-bottom:14px}.fl{display:block;font-size:11px;font-weight:600;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.fi,.ft{width:100%;background:var(--s1);border:1px solid var(--brd2);color:var(--txt);padding:11px 15px;border-radius:7px;font-size:14px;outline:none;transition:border-color .2s}
+.fi:focus,.ft:focus{border-color:var(--pink)}.fi::placeholder,.ft::placeholder{color:var(--muted)}
+.ft{min-height:115px;resize:vertical}
+.cbx{background:var(--s1);border:1px solid var(--brd);border-radius:11px;padding:24px;margin-bottom:18px}
+.cbx h3{font-family:var(--fh);color:#fff;margin-bottom:14px;font-size:1.05rem}
+.cbx p{color:var(--muted2);font-size:13.5px;line-height:1.9}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 26px;border:none;border-radius:6px;font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;cursor:pointer;transition:all .2s}
+.btn-pk{background:var(--pink);color:#fff}.btn-pk:hover{box-shadow:0 0 24px rgba(255,45,120,.4);transform:translateY(-1px)}
+.btn-sec{background:transparent;color:var(--txt);border:1px solid var(--brd2)}.btn-sec:hover{background:var(--s2);border-color:var(--brd3)}
+.btn-danger{background:rgba(255,45,78,.12);color:#ff4d6d;border:1px solid rgba(255,45,78,.3);padding:8px 15px;font-size:12px}
+.btn-danger:hover{background:rgba(255,45,78,.22)}
+.btn-edit{background:rgba(0,245,212,.1);color:var(--cyan);border:1px solid rgba(0,245,212,.3);padding:5px 12px;font-size:12px;border-radius:4px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-edit:hover{background:rgba(0,245,212,.2)}
+.back-btn{background:none;border:1px solid var(--brd2);color:var(--muted);padding:7px 15px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;margin-bottom:22px;transition:all .2s;display:inline-flex;align-items:center;gap:5px}
+.back-btn:hover{color:var(--txt);background:var(--s2)}
+.al-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.al-box{background:var(--s1);border:1px solid var(--brd2);border-radius:16px;padding:44px 38px;width:100%;max-width:400px}
+.al-logo{font-family:var(--fh);font-size:1.5rem;font-weight:800;color:#fff;text-align:center;margin-bottom:5px}
+.al-logo em{color:var(--pink);font-style:normal}.al-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px}
+.al-err{background:rgba(255,45,78,.1);border:1px solid rgba(255,45,78,.3);color:#ff4d6d;padding:9px 14px;border-radius:6px;font-size:13px;margin-bottom:14px;display:none}
+.aw{max-width:1080px;margin:0 auto;padding:78px 22px 80px}
+.atabs{display:flex;gap:3px;background:var(--s1);border:1px solid var(--brd2);padding:4px;border-radius:8px;margin-bottom:26px;width:fit-content}
+.atab{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;padding:7px 18px;border-radius:6px;transition:all .2s}
+.atab.on{background:var(--s2);color:var(--txt)}
+.asec{display:none}.asec.on{display:block}
+.al-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.at{width:100%;border-collapse:collapse}
+.at th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:9px 11px;border-bottom:1px solid var(--brd2)}
+.at td{padding:11px;border-bottom:1px solid var(--brd);font-size:13px;color:var(--txt);vertical-align:middle}
+.at tr:hover td{background:rgba(255,255,255,.02)}.atd-act{display:flex;gap:5px}
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}
+.moverlay.open{display:flex}
+.modal{background:var(--s1);border:1px solid var(--brd2);border-radius:15px;padding:30px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal-t{font-family:var(--fh);font-size:1.35rem;font-weight:700;color:#fff;margin-bottom:22px}
+.modal-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.tcol2{display:grid;grid-template-columns:1fr 1fr;gap:11px}.span2{grid-column:1/-1}
+.tgl-wrap{display:flex;align-items:center;gap:9px;margin-top:6px}
+.tgl{position:relative;width:42px;height:23px;cursor:pointer;display:inline-block}
+.tgl input{opacity:0;width:0;height:0;position:absolute}
+.tgl-sl{position:absolute;inset:0;background:var(--s2);border-radius:12px;transition:background .2s;border:1px solid var(--brd2)}
+.tgl-sl::before{content:'';position:absolute;width:17px;height:17px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:transform .2s,background .2s}
+.tgl input:checked+.tgl-sl{background:rgba(0,245,212,.18);border-color:var(--cyan)}
+.tgl input:checked+.tgl-sl::before{transform:translateX(19px);background:var(--cyan)}
+.tgl-lbl{font-size:13px;color:var(--txt)}
+footer{background:var(--s1);border-top:1px solid var(--brd);padding:28px 22px;text-align:center}
+.flinks{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:10px}
+.flink{color:var(--muted);font-size:12.5px;cursor:pointer;transition:color .2s}.flink:hover{color:var(--txt)}
+.fcopy{color:var(--muted);font-size:11.5px}.fcopy em{color:var(--pink);font-style:normal}
+.empty{text-align:center;padding:70px 22px;color:var(--muted)}.empty-icon{font-size:2.8rem;margin-bottom:14px}
+.spage{max-width:720px}.spage p{color:var(--muted2);font-size:14px;line-height:1.95;margin-bottom:14px}
+.spage h3{color:var(--txt);font-size:14.5px;font-weight:600;margin-top:22px;margin-bottom:6px}
+.notif{position:fixed;bottom:24px;right:24px;background:var(--s2);border:1px solid var(--cyan);color:var(--cyan);padding:11px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:5000;display:none;animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.leaflet-container{background:#080810!important}
+.leaflet-bar a,.leaflet-bar a:hover{background:var(--s2);color:var(--txt);border-color:var(--brd2)}
+@media(max-width:780px){.vd-grid{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr}.tcol2{grid-template-columns:1fr}.nav-btn.hide-mob{display:none}.pw{padding:76px 16px 60px}.aw{padding:76px 16px 60px}}
+@media(max-width:500px){nav{padding:0 16px}.map-search-row{width:calc(100vw - 32px)}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="go('home')">Hol a <em>Tali?</em></div>
+  <div class="nav-links">
+    <button class="nav-btn hide-mob" id="nb-home" onclick="go('home')">Főoldal</button>
+    <button class="nav-btn" id="nb-helyszinek" onclick="go('helyszinek')">Helyszínek</button>
+    <button class="nav-btn hide-mob" id="nb-esemenyek" onclick="go('esemenyek')">Események</button>
+    <button class="nav-btn hide-mob" id="nb-kapcsolat" onclick="go('kapcsolat')">Kapcsolat</button>
+  </div>
+</nav>
+
+<!-- HOME / MAP -->
+<div id="page-home" class="page">
+  <div id="map"></div>
+  <div class="map-ui">
+    <div class="map-search-row">
+      <span style="font-size:17px;flex-shrink:0">🔍</span>
+      <input id="mapQ" type="text" placeholder="Mit keresel ma este?" oninput="filterPins()">
+    </div>
+    <div class="map-filters">
+      <button class="mf on" onclick="setMF(this,'')">Mind</button>
+      <button class="mf" onclick="setMF(this,'kocsma')">🍺 Kocsma</button>
+      <button class="mf" onclick="setMF(this,'klub')">🎶 Klub</button>
+      <button class="mf" onclick="setMF(this,'bár')">🥂 Bár</button>
+      <button class="mf" onclick="setMF(this,'rooftop')">🌃 Rooftop</button>
+      <button class="mf" onclick="setMF(this,'koncert')">🎸 Koncert</button>
+    </div>
+  </div>
+  <div class="mcard" id="mapCard">
+    <button class="mcard-x" onclick="closeCard()">✕</button>
+    <img class="mcard-img" id="mcImg" src="" alt="">
+    <div class="mcard-body">
+      <div class="mcard-type" id="mcType"></div>
+      <div class="mcard-name" id="mcName"></div>
+      <div class="mcard-tags" id="mcTags"></div>
+      <button class="mcard-cta" onclick="goFromCard()">Tovább a helyszínre →</button>
+    </div>
+  </div>
+</div>
+
+<!-- HELYSZÍNEK -->
+<div id="page-helyszinek" class="page">
+  <div class="pw">
+    <div class="ph"><h1 class="pt">Hel<em>yszínek</em></h1><p class="ps">Fedezd fel Budapest legjobb éjszakai helyeit</p></div>
+    <div class="sbar">
+      <input type="text" class="si" id="vSearch" placeholder="Keresés név vagy hashtag szerint…" oninput="renderVenues()">
+      <select class="ss" id="vDist" onchange="renderVenues()"><option value="">Minden kerület</option></select>
+      <select class="ss" id="vType" onchange="renderVenues()"><option value="">Minden típus</option><option value="kocsma">Kocsma</option><option value="klub">Klub</option><option value="bár">Bár</option><option value="rooftop">Rooftop</option><option value="koncert">Koncerthelyszín</option><option value="étterem">Étterem</option><option value="egyéb">Egyéb</option></select>
+    </div>
+    <div class="grid" id="vGrid"></div>
+  </div>
+  <footer><div class="flinks"><span class="flink" onclick="go('aszf')">ÁSZF</span><span class="flink" onclick="go('adatkezeles')">Adatkezelési tájékoztató</span><span class="flink" onclick="go('kapcsolat')">Kapcsolat</span><span class="flink" onclick="go('admin-login')" style="opacity:.18;font-size:11px">Admin</span></div><p class="fcopy">© 2025 <em>Hol a Tali?</em> — Budapest éjszakai élete egy helyen</p></footer>
+</div>
+
+<!-- VENUE DETAIL -->
+<div id="page-venue" class="page">
+  <div id="vDetailContent"></div>
+  <footer><div class="flinks"><span class="flink" onclick="go('aszf')">ÁSZF</span><span class="flink" onclick="go('adatkezeles')">Adatkezelési tájékoztató</span><span class="flink" onclick="go('kapcsolat')">Kapcsolat</span></div><p class="fcopy">© 2025 <em>Hol a Tali?</em></p></footer>
+</div>
+
+<!-- ESEMÉNYEK -->
+<div id="page-esemenyek" class="page">
+  <div class="pw">
+    <div class="ph"><h1 class="pt">Ese<em>mények</em></h1><p class="ps">Mi történik a városban?</p></div>
+    <div class="sbar">
+      <input type="text" class="si" id="eSearch" placeholder="Keresés esemény neve szerint…" oninput="renderEvents()">
+      <select class="ss" id="eVF" onchange="renderEvents()"><option value="">Minden helyszín</option></select>
+      <select class="ss" id="eFF" onchange="renderEvents()"><option value="">Minden árszint</option><option value="free">Ingyenes</option><option value="paid">Fizetős</option></select>
+    </div>
+    <div id="eList"></div>
+  </div>
+  <footer><div class="flinks"><span class="flink" onclick="go('aszf')">ÁSZF</span><span class="flink" onclick="go('adatkezeles')">Adatkezelési tájékoztató</span><span class="flink" onclick="go('kapcsolat')">Kapcsolat</span></div><p class="fcopy">© 2025 <em>Hol a Tali?</em></p></footer>
+</div>
+
+<!-- KAPCSOLAT -->
+<div id="page-kapcsolat" class="page">
+  <div class="pw">
+    <div class="ph"><h1 class="pt">Kap<em>csolat</em></h1></div>
+    <div class="cgrid">
+      <div>
+        <p class="cintro" id="cIntroTxt">Szeretnél partnere lenni a Hol a Tali? platformnak? Írj nekünk, és hamarosan felvesszük veled a kapcsolatot!</p>
+        <form onsubmit="submitContact(event)">
+          <div class="fg"><label class="fl">Neved</label><input type="text" class="fi" placeholder="Kovács Péter" required></div>
+          <div class="fg"><label class="fl">E-mail</label><input type="email" class="fi" placeholder="peter@example.com" required></div>
+          <div class="fg"><label class="fl">Telefonszám</label><input type="tel" class="fi" placeholder="+36 30 123 4567"></div>
+          <div class="fg"><label class="fl">Üzenet</label><textarea class="ft" placeholder="Írd le, mit szeretnél…" required></textarea></div>
+          <button type="submit" class="btn btn-pk">Küldés →</button>
+        </form>
+      </div>
+      <div>
+        <div class="cbx"><h3>Elérhetőségeink</h3><p>📧 hello@holatali.hu<br>📱 +36 30 000 0000<br>📍 Budapest, Magyarország</p></div>
+        <div class="cbx"><h3>Mik vagyunk?</h3><p>Budapest legjobb éjszakai helyszíneit és eseményeit egy helyen megtalálod nálunk. Partnernek lenni egyszerű — lépj velünk kapcsolatba!</p></div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="flinks"><span class="flink" onclick="go('aszf')">ÁSZF</span><span class="flink" onclick="go('adatkezeles')">Adatkezelési tájékoztató</span></div><p class="fcopy">© 2025 <em>Hol a Tali?</em></p></footer>
+</div>
+
+<!-- ÁSZF -->
+<div id="page-aszf" class="page">
+  <div class="pw spage">
+    <button class="back-btn" onclick="history.back()">← Vissza</button>
+    <h1 class="pt" style="font-size:2rem;margin-bottom:22px">ÁSZF</h1>
+    <p>Ez az Általános Szerződési Feltételek dokumentum a Hol a Tali? weboldal (holatali.hu) használatára vonatkozó feltételeket tartalmazza.</p>
+    <h3>1. Általános rendelkezések</h3><p>A weboldalon megjelenő tartalmak kizárólag tájékoztató jellegűek. Az üzemeltető fenntartja a jogot az oldal tartalmának bármikori módosítására.</p>
+    <h3>2. Partner helyszínek</h3><p>A platformon szereplő helyszínek partnerségi megállapodás alapján kerülnek listázásra. Az adatok helyességéért az üzemeltető felelősséget nem vállal.</p>
+    <h3>3. Felelősség korlátozása</h3><p>A jegyvásárlás minden esetben külső platformon, harmadik fél közreműködésével történik.</p>
+    <h3>4. Szellemi tulajdon</h3><p>Az oldalon szereplő tartalmak szerzői jogvédelem alatt állnak.</p>
+  </div>
+</div>
+
+<!-- ADATKEZELÉS -->
+<div id="page-adatkezeles" class="page">
+  <div class="pw spage">
+    <button class="back-btn" onclick="history.back()">← Vissza</button>
+    <h1 class="pt" style="font-size:2rem;margin-bottom:22px">Adatkezelési tájékoztató</h1>
+    <p>A Hol a Tali? weboldal üzemeltetője az adatkezelés során a GDPR előírásait betartva jár el.</p>
+    <h3>Kezelt adatok köre</h3><p>A kapcsolati formon keresztül megadott személyes adatokat kizárólag a megkeresés megválaszolása céljából kezeljük.</p>
+    <h3>Adatmegőrzés</h3><p>Az adatokat harmadik félnek nem adjuk át.</p>
+    <h3>Cookie-k</h3><p>Az oldal kizárólag a működéshez szükséges munkamenet-sütiket és helyi tárolást alkalmaz.</p>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="page-admin-login" class="page">
+  <div class="al-wrap">
+    <div class="al-box">
+      <div class="al-logo">Hol a <em>Tali?</em></div>
+      <div class="al-sub">Admin belépés</div>
+      <div class="al-err" id="alErr">Hibás jelszó. Próbálj újra.</div>
+      <div class="fg"><label class="fl">Jelszó</label><input type="password" class="fi" id="alPw" placeholder="••••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-pk" style="width:100%;margin-top:6px;justify-content:center" onclick="doLogin()">Belépés →</button>
+      <p style="text-align:center;margin-top:18px;font-size:12px;color:var(--muted)">Demo jelszó: <strong style="color:var(--txt)">HolaTali2025</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="page-admin" class="page">
+  <div class="aw">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+      <h1 class="pt" style="font-size:1.75rem">Admin <em>panel</em></h1>
+      <div style="display:flex;gap:9px;flex-wrap:wrap">
+        <button class="btn btn-sec" onclick="go('home')">← Vissza az oldalra</button>
+        <button class="btn btn-sec" onclick="doLogout()">Kijelentkezés</button>
+      </div>
+    </div>
+    <div class="atabs">
+      <button class="atab on" onclick="switchTab('venues')">🏢 Helyszínek</button>
+      <button class="atab" onclick="switchTab('events')">🎉 Események</button>
+      <button class="atab" onclick="switchTab('settings')">⚙️ Beállítások</button>
+    </div>
+    <div id="asec-venues" class="asec on">
+      <div class="al-hd"><h2 style="font-family:var(--fh);font-size:1.15rem;color:#fff">Helyszínek</h2><button class="btn btn-pk" onclick="openVM()">+ Új helyszín</button></div>
+      <div style="overflow-x:auto"><table class="at"><thead><tr><th>Neve</th><th>Típus</th><th>Kerület</th><th>Partner szint</th><th>Műveletek</th></tr></thead><tbody id="avTable"></tbody></table></div>
+    </div>
+    <div id="asec-events" class="asec">
+      <div class="al-hd"><h2 style="font-family:var(--fh);font-size:1.15rem;color:#fff">Események</h2><button class="btn btn-pk" onclick="openEM()">+ Új esemény</button></div>
+      <div style="overflow-x:auto"><table class="at"><thead><tr><th>Esemény neve</th><th>Helyszín</th><th>Dátum</th><th>Árszint</th><th>Műveletek</th></tr></thead><tbody id="aeTable"></tbody></table></div>
+    </div>
+    <div id="asec-settings" class="asec">
+      <div style="max-width:540px">
+        <h2 style="font-family:var(--fh);font-size:1.15rem;color:#fff;margin-bottom:18px">Kapcsolati oldal beállítások</h2>
+        <div class="fg"><label class="fl">Bevezető szöveg a leendő partnereknek</label><textarea class="ft" id="sContactIntro" style="min-height:95px"></textarea></div>
+        <button class="btn btn-pk" onclick="saveSettings()">Mentés</button>
+        <span id="savedMsg" style="display:none;margin-left:12px;color:var(--cyan);font-size:13px">✓ Mentve!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VENUE MODAL -->
+<div class="moverlay" id="vmModal" onclick="if(event.target===this)closeVM()">
+  <div class="modal">
+    <div class="modal-t" id="vmTitle">Új helyszín</div>
+    <input type="hidden" id="vmId">
+    <div class="tcol2">
+      <div class="fg span2"><label class="fl">Helyszín neve *</label><input type="text" class="fi" id="vmName" placeholder="pl. Szimpla Kert"></div>
+      <div class="fg"><label class="fl">Típus</label><select class="fi" id="vmType"><option value="kocsma">Kocsma</option><option value="klub">Klub</option><option value="bár">Bár</option><option value="rooftop">Rooftop</option><option value="koncert">Koncerthelyszín</option><option value="étterem">Étterem</option><option value="egyéb">Egyéb</option></select></div>
+      <div class="fg"><label class="fl">Kerület</label><input type="text" class="fi" id="vmDist" placeholder="pl. 7. kerület"></div>
+      <div class="fg span2"><label class="fl">Cím</label><input type="text" class="fi" id="vmAddr"></div>
+      <div class="fg"><label class="fl">Szélesség (lat)</label><input type="number" class="fi" id="vmLat" step="0.0001"></div>
+      <div class="fg"><label class="fl">Hosszúság (lng)</label><input type="number" class="fi" id="vmLng" step="0.0001"></div>
+      <div class="fg"><label class="fl">Partner szint</label><select class="fi" id="vmLv"><option value="1">1 — Alap (cyan)</option><option value="2">2 — Emelt (pink)</option><option value="3">3 — Prémium (sárga)</option></select></div>
+      <div class="fg"><label class="fl">Nyitvatartás</label><input type="text" class="fi" id="vmHours"></div>
+      <div class="fg span2"><label class="fl">Hashtagek (vesszővel)</label><input type="text" class="fi" id="vmTags"></div>
+      <div class="fg span2"><label class="fl">Leírás</label><textarea class="ft" id="vmDesc" style="min-height:80px"></textarea></div>
+      <div class="fg span2"><label class="fl">CTA gomb szövege</label><input type="text" class="fi" id="vmCta"></div>
+      <div class="fg span2"><label class="fl">Borítókép URL</label><input type="text" class="fi" id="vmImg"></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-sec" onclick="closeVM()">Mégse</button>
+      <button class="btn btn-danger" id="vmDel" onclick="delVenue()" style="display:none">Törlés</button>
+      <button class="btn btn-pk" onclick="saveVenue()">Mentés</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="moverlay" id="emModal" onclick="if(event.target===this)closeEM()">
+  <div class="modal">
+    <div class="modal-t" id="emTitle">Új esemény</div>
+    <input type="hidden" id="emId">
+    <div class="fg"><label class="fl">Esemény neve *</label><input type="text" class="fi" id="emName"></div>
+    <div class="fg"><label class="fl">Helyszín</label><select class="fi" id="emVenue"></select></div>
+    <div class="tcol2">
+      <div class="fg"><label class="fl">Dátum</label><input type="date" class="fi" id="emDate"></div>
+      <div class="fg"><label class="fl">Időpont</label><input type="time" class="fi" id="emTime"></div>
+    </div>
+    <div class="fg"><label class="fl">Árszint</label>
+      <div class="tgl-wrap">
+        <label class="tgl"><input type="checkbox" id="emFree" checked onchange="document.getElementById('emFreeLbl').textContent=this.checked?'Ingyenes':'Fizetős'"><span class="tgl-sl"></span></label>
+        <span class="tgl-lbl" id="emFreeLbl">Ingyenes</span>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Külső link</label><input type="text" class="fi" id="emLink" placeholder="https://…"></div>
+    <div class="fg"><label class="fl">Leírás</label><textarea class="ft" id="emDesc" style="min-height:75px"></textarea></div>
+    <div class="fg"><label class="fl">Kép URL</label><input type="text" class="fi" id="emImg" placeholder="https://…"></div>
+    <div class="modal-acts">
+      <button class="btn btn-sec" onclick="closeEM()">Mégse</button>
+      <button class="btn btn-danger" id="emDel" onclick="delEvent()" style="display:none">Törlés</button>
+      <button class="btn btn-pk" onclick="saveEvent()">Mentés</button>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ═══════════════════════════════════════════════
+// 15 VALÓS BUDAPESTI HELYSZÍN
+// ═══════════════════════════════════════════════
+const DVEN=[
+  {id:1,name:'Szimpla Kert',type:'kocsma',district:'7. kerület',address:'1077 Budapest, Kazinczy u. 14.',lat:47.49983,lng:19.06018,level:3,hours:'H–V: 12:00–04:00',tags:['romkocsma','ruin bar','craft beer','farmers market'],desc:'Budapest első és legikonikusabb romkocsmája, a Lonely Planet szerint a világ egyik legjobb bárja. Elhagyatott gyárból varázsoltak bohém labirintust: trabant-ülőkék, graffiti falak, nyitott udvar és minden vasárnap organikus farmers market. Heti 3+ ingyenes koncert, filmvetítések és zsúfolt hangulat.',cta:'Fedezd fel! ⚡',img:'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=900&q=80'},
+  {id:2,name:'Instant–Fogas',type:'klub',district:'7. kerület',address:'1073 Budapest, Akácfa u. 49–51.',lat:47.50028,lng:19.05882,level:3,hours:'Cs–Szo: 22:00–06:00',tags:['underground','techno','house','7 szint','18 bár'],desc:'Budapest legnagyobb romkocsma-klub komplexuma: 7 emeleten 18 bár és 7 tánctér. 2017-ben olvadt össze az Instant és a Fogas Ház. Minden tánctéren más zenei stílus szól — technótól R&B-ig. Az egész város legjobb szilveszteri bulijának is otthont ad.',cta:'Nézd meg! 🎶',img:'https://images.unsplash.com/photo-1571266028243-d220c6a56e5e?w=900&q=80'},
+  {id:3,name:'Corvintető',type:'rooftop',district:'8. kerület',address:'1082 Budapest, Blaha Lujza tér 1–2.',lat:47.49438,lng:19.06370,level:2,hours:'K–V: 18:00–04:00',tags:['rooftop','panoráma','buli','tetőterasz'],desc:'Budapest egyik legismertebb tetőterasz klubja a Corvin Áruház tetején, lenyűgöző panorámával a Nagykörútra. Nyáron open-air bulik, filmvetítések, koncertek. Télen zárt, fűtött terek. A magasból látni az egész VII. kerületet.',cta:'Csekkold le! 🌃',img:'https://images.unsplash.com/photo-1514214246283-d427a95c5d2f?w=900&q=80'},
+  {id:4,name:'A38 Hajó',type:'koncert',district:'11. kerület',address:'1117 Budapest, Petőfi híd, budai hídföljáró',lat:47.47628,lng:19.04580,level:3,hours:'Cs–Szo: 20:00–04:00',tags:['koncert','hajó','Duna','indie','rock','jazz'],desc:'Az A38 egy ukrán kőszénhordozó hajóból átalakított ikonikus kulturális helyszín a Duna partján. Élő koncertek, DJ estek, irodalmi estek és kiállítások fedélzetén. Hazai és külföldi előadók egyaránt rendszeresen fellépnek.',cta:'Hajóra fel! ⚓',img:'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=900&q=80'},
+  {id:5,name:'Akvárium Klub',type:'koncert',district:'5. kerület',address:'1051 Budapest, Erzsébet tér 12.',lat:47.49830,lng:19.05270,level:3,hours:'K–V: 18:00–05:00',tags:['koncert','elektronikus','club','Erzsébet tér'],desc:'Az Akvárium Budapest szívében, az Erzsébet téren terül el. Három nagy terem, több ezer fős kapacitás. Álló fogadások, ültetett rendezvények, koncertek és vállalati bulik egyaránt. Profi hang- és fénytechnikával.',cta:'Merülj bele! 🎵',img:'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=900&q=80'},
+  {id:6,name:'Auróra',type:'klub',district:'8. kerület',address:'1084 Budapest, Auróra u. 11.',lat:47.49182,lng:19.06980,level:2,hours:'Cs–Szo: 20:00–05:00',tags:['underground','techno','aktivizmus','közösség'],desc:'Az Auróra nem csupán klub, hanem közösségi tér, ahol a zene, a társadalmi aktivizmus és a politikai tudatosság egyenlő szerepet kap. Gondosan válogatott underground programok, vegán büfé, galériák és a tudatos bulizás helyszíne.',cta:'Légy te is ott! 🌱',img:'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=900&q=80'},
+  {id:7,name:'Doboz',type:'kocsma',district:'7. kerület',address:'1072 Budapest, Klauzál u. 10.',lat:47.49800,lng:19.06250,level:2,hours:'H–V: 16:00–04:00',tags:['romkocsma','prémium','King Kong','outdoor'],desc:'A Doboz "prémium romkocsma" — a klasszikus ruin bar hangulatot elegáns enteriőrrel és vörösen izzó fényekkel kombinálja. Ikonikus King Kong szobra őrzi az 1000 négyzetméteres udvart. Visszaváltható pohárrendszer.',cta:'Gyere be! 🦍',img:'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?w=900&q=80'},
+  {id:8,name:'Mazel Tov',type:'bár',district:'7. kerület',address:'1072 Budapest, Akácfa u. 47.',lat:47.50050,lng:19.05870,level:2,hours:'H–V: 12:00–01:00',tags:['közel-keleti','étterem','bár','randi','növényzet'],desc:'A Mazel Tov újraértelmezi a romkocsma fogalmát: elegáns belső udvart, buja növényzetet és közel-keleti konyhát ötvöz. Shawarma, hummus, shakshuka és falafel mellett koktélok. Hétvégén live zene, kötelező foglalás.',cta:'Tarts velünk! 🌿',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&q=80'},
+  {id:9,name:'Ötkert',type:'klub',district:'5. kerület',address:'1051 Budapest, Zrínyi u. 4.',lat:47.50280,lng:19.05250,level:2,hours:'Cs–Szo: 22:00–06:00',tags:['belváros','house','hip-hop','Bazilika közelében'],desc:'Budapest egyik legnépszerűbb belvárosi klubja a Bazilika szomszédságában. Modern klubstílus romkocsma jelleggel. Két szint, Main Room és mellékterem — house-tól R&B-ig. Igényes koktélok és profi DJ felállás.',cta:'Táncolj velünk! 💃',img:'https://images.unsplash.com/photo-1598387993441-a364f854cfbd?w=900&q=80'},
+  {id:10,name:'Club Badhanna',type:'klub',district:'5. kerület',address:'1051 Budapest, Hercegprímás u. 18.',lat:47.50260,lng:19.05170,level:2,hours:'P–Szo: 22:00–05:00',tags:['house','ázsiai design','belváros','koktél'],desc:'A Club Badhanna hongkongi sikátorokat idéző enteriőrrel rendelkezik — egyedülálló élmény Budapesten. Üvegtetős belső kert, neonfényes house bulik péntek és szombat estéken, hazai és nemzetközi vendég DJ-k.',cta:'Nézd meg! 🏮',img:'https://images.unsplash.com/photo-1545128485-c400ce7b1e3c?w=900&q=80'},
+  {id:11,name:"Morrison's 2",type:'kocsma',district:'6. kerület',address:'1066 Budapest, Révay u. 25.',lat:47.50878,lng:19.06030,level:1,hours:'H–Szo: 19:00–05:00',tags:['party','tánc','belváros','disco','sláger'],desc:"Budapest klasszikus party-kocsmája, ahol az éjszaka sosem ér véget. Több szint, változatos zenei stílusok, hatalmas táncparkett. A Morrison's neve garancia a jó bulira: főleg pop, sláger és R&B szól itt.",cta:'Gyere el! 🍻',img:'https://images.unsplash.com/photo-1574086030823-ac9a0e9e1b70?w=900&q=80'},
+  {id:12,name:'Turbina',type:'klub',district:'7. kerület',address:'1074 Budapest, Dohány u. 98–102.',lat:47.50200,lng:19.07000,level:2,hours:'K–V: 16:00–04:00',tags:['hétköznap is','kulturális','közösség','koktél'],desc:'A Turbina hétköznap is késő estig tart nyitva. Kulturális és közösségi tér, ahol esténként bulik, napközben workshopok és kiállítások zajlanak. Budapest egyik leginnovatívabb szórakozóhelye.',cta:'Fedezd fel! ✨',img:'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=900&q=80'},
+  {id:13,name:'Dürer Kert',type:'koncert',district:'14. kerület',address:'1146 Budapest, Zichy Mihály u. 14.',lat:47.50920,lng:19.08210,level:2,hours:'Sze–Szo: 19:00–04:00',tags:['koncert','élőzene','rock','indie','kert','Városliget'],desc:'A Dürer Kert Budapest egyik legfontosabb könnyűzenei helyszíne a Városliget közelében. Hatalmas kültéri kert nyáron fesztiválhangulatot teremt, télen zárt koncertterem. Hazai és külföldi zenekarok rendszeres fellépői.',cta:'Bulizz velünk! 🎸',img:'https://images.unsplash.com/photo-1501386761578-eaa54b9ed185?w=900&q=80'},
+  {id:14,name:'LOCK BUDApest',type:'klub',district:'2. kerület',address:'1027 Budapest, Bem rakpart 25.',lat:47.50850,lng:19.03950,level:3,hours:'P–Szo: 22:00–06:00',tags:['luxus','prémium','house','VIP','Duna-part','21+'],desc:'A budai oldal egyetlen prémium klubja a Margit híd közelében, a Duna-parton. Kizárólag 21 éven felülieknek. Elegáns belső terek, professzionális technika, VIP szobák, prémium italok. Az exkluzív élményre vágyók első számú választása.',cta:'Exkluzív élmény! 🔒',img:'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=900&q=80'},
+  {id:15,name:'Toldi Klub',type:'egyéb',district:'5. kerület',address:'1054 Budapest, Bajcsy-Zsilinszky út 36–38.',lat:47.50330,lng:19.04920,level:1,hours:'Cs–Szo: 19:00–04:00',tags:['mozi','klub','art','alternatív'],desc:'A Toldi egyszerre mozi, klub, bár és művészeti tér. Filmvetítések, underground bulik, art kiállítások és spoken word estek váltják egymást. Budapest legellentmondásosabb és legtitokzatosabb szórakozóhelye.',cta:'Csekkold le! 🎬',img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=900&q=80'},
+];
+
+// ═══════════════════════════════════════════════
+// VALÓS / TIPIKUS BUDAPEST EVENTS
+// ═══════════════════════════════════════════════
+const DEVT=[
+  {id:1,venueId:1,name:'Vasárnapi Farmers Market',desc:'Organikus zöldségek, házi lekvárok, méz és kézműves termékek. Ingyenes belépő, kinti programok vasárnaponként.',date:'2025-07-27',time:'09:00',isFree:true,link:'https://szimpla.hu',img:''},
+  {id:2,venueId:1,name:'Open Mic Szerda',desc:'Heti ingyenes open mic est — zenétől stand-up komédiáig mindenki felléphet.',date:'2025-07-30',time:'19:30',isFree:true,link:'https://szimpla.hu',img:''},
+  {id:3,venueId:1,name:'Craft Beer Fesztivál',desc:'Budapest legjobb kézműves sörfőzdéi egy helyen — kóstolók, sörfőzők, jó hangulat.',date:'2025-08-09',time:'15:00',isFree:false,link:'https://szimpla.hu',img:''},
+  {id:4,venueId:2,name:'Hamvai PG — Rezidens Est',desc:'Hamvai PG, Budapest egyik legismertebb DJ-je vezeti az éjszakát az Instant főtermében. House és elektronikus zene hajnalig.',date:'2025-08-01',time:'23:00',isFree:false,link:'https://instantfogas.hu',img:''},
+  {id:5,venueId:2,name:'Underground Techno Showcase',desc:'Budapest underground techno szcénájának legjobb neve egy éjszaka alatt. 4 terem, 8 DJ.',date:'2025-08-08',time:'22:00',isFree:false,link:'https://instantfogas.hu',img:''},
+  {id:6,venueId:3,name:'Rooftop Open Air Buli',desc:'Ingyenes tetőparti panorámával és DJ set-tel. Panoráma a VII. kerületre, koktélok, jó zene.',date:'2025-08-02',time:'19:00',isFree:true,link:'',img:''},
+  {id:7,venueId:3,name:'Nyári Filmvetítés a Tetőn',desc:'Klasszikus filmek a Corvin Áruház tetején, friss levegőn, csillagos ég alatt.',date:'2025-08-16',time:'21:00',isFree:false,link:'',img:''},
+  {id:8,venueId:4,name:'Acoustic Night @ A38',desc:'Intim akusztikus zenei est a Dunán. Hazai indie és folk előadók.',date:'2025-08-02',time:'20:00',isFree:false,link:'https://a38.hu',img:''},
+  {id:9,venueId:4,name:'Jazz a Dunán',desc:"Az A38 havonta megrendezett jazz sorozata: kiváló hazai jazz zenészek a Duna felett.",date:'2025-08-23',time:'20:30',isFree:false,link:'https://a38.hu',img:''},
+  {id:10,venueId:5,name:'Goldhand DJ Est',desc:'Goldhand, a hazai elektronikus szcéna ikonja vezeti az éjszakát. Feeling-alapú set, felejthetetlen hangulat.',date:'2025-08-09',time:'22:00',isFree:false,link:'https://akvariumklub.hu',img:''},
+  {id:11,venueId:5,name:'Akvárium Mini Fesztivál',desc:'Kétnapos mini-fesztivál az Erzsébet téren: élő zene, DJ-k, food truck-ok.',date:'2025-08-23',time:'16:00',isFree:false,link:'https://akvariumklub.hu',img:''},
+  {id:12,venueId:6,name:'Queer Night @ Auróra',desc:'Inkluzív, barátságos táncos est az Auróra pincéjében. Mindenki szívesen látott.',date:'2025-08-15',time:'21:00',isFree:true,link:'https://aurora.org.hu',img:''},
+  {id:13,venueId:6,name:'Vegán Piknik + Koncert',desc:'Délutáni vegán piknik, este élő zene. Lokális szójakonyha, kézműves sörkínálat.',date:'2025-08-03',time:'15:00',isFree:true,link:'https://aurora.org.hu',img:''},
+  {id:14,venueId:7,name:'Doboz Péntek — House Night',desc:'A Doboz heti house party-ja: rezidens és vendég DJ-k. Ingyenes belépő nőknek.',date:'2025-08-01',time:'22:00',isFree:false,link:'https://dobozclub.hu',img:''},
+  {id:15,venueId:8,name:'Live Jazz Vacsora',desc:'Romantikus vacsoraest közel-keleti ételekkel és live jazz trioval. Kötelező asztalfoglalás.',date:'2025-08-07',time:'20:00',isFree:false,link:'https://mazeltov.hu',img:''},
+  {id:16,venueId:9,name:'Ötkert Szombat — DJ Night',desc:'Az Ötkert szombati buli-sorozata. House és pop találkozása. Igényes megjelenés elvárt.',date:'2025-08-16',time:'23:00',isFree:false,link:'',img:''},
+  {id:17,venueId:10,name:'Badhanna Péntek — House Special',desc:'Péntek esti house special hongkongi hangulatban. Neonfények, koktélok, vendég DJ.',date:'2025-08-22',time:'23:00',isFree:false,link:'',img:''},
+  {id:18,venueId:11,name:"Morrison's Sláger Éjszaka",desc:'Pop és R&B slágerek, teljes tánctér, garantált jó hangulat. A klasszikus Morrison est.',date:'2025-08-08',time:'22:00',isFree:false,link:'',img:''},
+  {id:19,venueId:12,name:'Turbina Nyári Terasz Buli',desc:'Nyáron a Turbina teraszán: DJ set, koktélok és kellemes esti hangulat.',date:'2025-08-06',time:'18:00',isFree:true,link:'https://turbinabp.hu',img:''},
+  {id:20,venueId:13,name:'Kiscsillag — Nyári Koncert',desc:'A Kiscsillag visszatér a Dürer Kert nyári szabadtéri nagyszínpadára. Az egyik legnépszerűbb hazai indie/rock banda.',date:'2025-08-14',time:'20:00',isFree:false,link:'https://durerkert.com',img:''},
+  {id:21,venueId:13,name:'Dürer Kert Open Air Fesztivál',desc:'Kétnapos open air fesztivál 10+ fellépővel, street food és fesztiválos hangulat.',date:'2025-08-29',time:'16:00',isFree:false,link:'https://durerkert.com',img:''},
+  {id:22,venueId:14,name:'LOCK Exkluzív VIP Est',desc:'Prémium italok, VIP asztalok, house és tech-house DJ lineup. Csak 21 éven felülieknek.',date:'2025-08-15',time:'23:00',isFree:false,link:'',img:''},
+  {id:23,venueId:15,name:'Éjféli Film + DJ Set',desc:'Éjszakai filmvetítés, majd DJ set hajnalig. A Toldi havi éjféli film sorozatának következő állomása.',date:'2025-08-21',time:'22:00',isFree:false,link:'',img:''},
+];
+
+// ═══════════════════════════════════════════════
+// DB
+// ═══════════════════════════════════════════════
+function loadDB(){
+  try{
+    return{
+      venues:JSON.parse(localStorage.getItem('ht_v')||'null')||JSON.parse(JSON.stringify(DVEN)),
+      events:JSON.parse(localStorage.getItem('ht_e')||'null')||JSON.parse(JSON.stringify(DEVT)),
+      settings:JSON.parse(localStorage.getItem('ht_s')||'null')||{contactIntro:'Szeretnél partnere lenni a Hol a Tali? platformnak? Írj nekünk, és hamarosan felvesszük veled a kapcsolatot!'}
+    };
+  }catch(e){return{venues:JSON.parse(JSON.stringify(DVEN)),events:JSON.parse(JSON.stringify(DEVT)),settings:{contactIntro:''}};}
+}
+function saveDB(){localStorage.setItem('ht_v',JSON.stringify(DB.venues));localStorage.setItem('ht_e',JSON.stringify(DB.events));localStorage.setItem('ht_s',JSON.stringify(DB.settings));}
+let DB=loadDB();
+
+// ═══════════════════════════════════════════════
+// ROUTER
+// ═══════════════════════════════════════════════
+function go(page,push=true){
+  if(page==='admin'&&!isAdmin()){go('admin-login');return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  const el=document.getElementById('page-'+page);if(!el)return;
+  el.classList.add('on');
+  if(push)history.pushState({page},'','#'+page);
+  const nb=document.getElementById('nb-'+page);if(nb)nb.classList.add('on');
+  if(page==='home')initMap();
+  else if(page==='helyszinek'){renderVenues();fillDistFilter();}
+  else if(page==='esemenyek'){renderEvents();fillEvenVenFilter();}
+  else if(page==='admin'){renderAV();renderAE();document.getElementById('sContactIntro').value=DB.settings.contactIntro||'';}
+  else if(page==='kapcsolat'){document.getElementById('cIntroTxt').textContent=DB.settings.contactIntro||'';}
+  window.scrollTo(0,0);
+}
+function goVenue(id,push=true){
+  const v=DB.venues.find(x=>x.id===id);if(!v)return;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('page-venue').classList.add('on');
+  renderVenueDetail(v);
+  if(push)history.pushState({page:'venue',id},'','#venue-'+id);
+  window.scrollTo(0,0);
+}
+window.addEventListener('popstate',()=>{
+  const h=location.hash.replace('#','');
+  if(h.startsWith('venue-'))goVenue(parseInt(h.slice(6)),false);
+  else if(h&&document.getElementById('page-'+h))go(h,false);
+  else go('home',false);
+});
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+const APWD='HolaTali2025';
+const isAdmin=()=>sessionStorage.getItem('ht_admin')==='1';
+function doLogin(){
+  const pw=document.getElementById('alPw').value;
+  const err=document.getElementById('alErr');
+  if(pw===APWD){sessionStorage.setItem('ht_admin','1');document.getElementById('alPw').value='';err.style.display='none';go('admin');}
+  else{err.style.display='block';document.getElementById('alPw').select();}
+}
+function doLogout(){sessionStorage.removeItem('ht_admin');go('home');}
+
+// ═══════════════════════════════════════════════
+// MAP
+// ═══════════════════════════════════════════════
+let lmap=null,mapReady=false,pins=[],activeMF='',cardVId=null;
+
+function initMap(){
+  if(mapReady){setTimeout(()=>{lmap&&lmap.invalidateSize();renderPins();},80);return;}
+  setTimeout(()=>{
+    lmap=L.map('map',{center:[47.500,19.053],zoom:13,zoomControl:false});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CARTO',maxZoom:19}).addTo(lmap);
+    L.control.zoom({position:'bottomright'}).addTo(lmap);
+    lmap.on('click',closeCard);
+    mapReady=true;renderPins();
+  },60);
+}
+
+function neonIcon(lv){
+  const C={1:'#00f5d4',2:'#ff2d78',3:'#f5e642'};
+  const S={1:12,2:17,3:23};
+  const c=C[lv]||'#00f5d4',s=S[lv]||12,g=Math.round(s*1.4);
+  return L.divIcon({html:`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${c};box-shadow:0 0 ${g}px ${c},0 0 ${g*2}px ${c}44;border:2px solid rgba(255,255,255,.3);position:relative;left:-${s/2}px;top:-${s/2}px"></div>`,className:'',iconSize:[0,0],iconAnchor:[0,0]});
+}
+
+function renderPins(){
+  if(!lmap)return;
+  pins.forEach(m=>lmap.removeLayer(m));pins=[];
+  const q=(document.getElementById('mapQ')?.value||'').toLowerCase();
+  DB.venues.forEach(v=>{
+    if(q&&!v.name.toLowerCase().includes(q)&&!v.type.toLowerCase().includes(q)&&!(v.tags||[]).join(' ').toLowerCase().includes(q))return;
+    if(activeMF&&v.type!==activeMF&&!(v.tags||[]).includes(activeMF))return;
+    const m=L.marker([v.lat,v.lng],{icon:neonIcon(v.level)}).addTo(lmap);
+    m.on('click',e=>{L.DomEvent.stopPropagation(e);showCard(v,e.containerPoint);});
+    pins.push(m);
+  });
+}
+function filterPins(){renderPins();}
+function setMF(btn,f){document.querySelectorAll('.mf').forEach(b=>b.classList.remove('on'));btn.classList.add('on');activeMF=f;renderPins();}
+
+function showCard(v,pt){
+  cardVId=v.id;
+  const card=document.getElementById('mapCard');
+  const mapEl=document.getElementById('map');
+  document.getElementById('mcImg').src=v.img||'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=400&q=80';
+  document.getElementById('mcType').textContent=(v.type||'').toUpperCase()+' · '+(v.district||'');
+  document.getElementById('mcName').textContent=v.name;
+  document.getElementById('mcTags').innerHTML=(v.tags||[]).slice(0,3).map(t=>`<span class="mcard-tag">#${x(t)}</span>`).join('');
+  card.classList.add('show');
+  const cw=282,ch=268,mw=mapEl.offsetWidth,mh=mapEl.offsetHeight;
+  let left=pt.x+14,top=pt.y-85;
+  if(left+cw>mw-10)left=pt.x-cw-14;
+  if(top+ch>mh-10)top=mh-ch-10;
+  if(top<68)top=68;
+  card.style.left=left+'px';card.style.top=top+'px';
+}
+function closeCard(){document.getElementById('mapCard').classList.remove('show');cardVId=null;}
+function goFromCard(){if(cardVId)goVenue(cardVId);}
+
+// ═══════════════════════════════════════════════
+// VENUES PAGE
+// ═══════════════════════════════════════════════
+function fillDistFilter(){
+  const s=document.getElementById('vDist');
+  const d=[...new Set(DB.venues.map(v=>v.district).filter(Boolean))].sort();
+  s.innerHTML='<option value="">Minden kerület</option>'+d.map(d=>`<option value="${x(d)}">${x(d)}</option>`).join('');
+}
+function renderVenues(){
+  const q=(document.getElementById('vSearch')?.value||'').toLowerCase();
+  const d=document.getElementById('vDist')?.value||'';
+  const t=document.getElementById('vType')?.value||'';
+  const ll={1:'Alap',2:'Emelt',3:'Prémium'};
+  let vs=DB.venues.filter(v=>{
+    if(q&&!v.name.toLowerCase().includes(q)&&!(v.tags||[]).join(' ').toLowerCase().includes(q))return false;
+    if(d&&v.district!==d)return false;
+    if(t&&v.type!==t)return false;
+    return true;
+  });
+  const g=document.getElementById('vGrid');if(!g)return;
+  if(!vs.length){g.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><p>Nem találtunk ilyen helyszínt.</p></div>';return;}
+  g.innerHTML=vs.map(v=>`
+    <div class="vc" onclick="goVenue(${v.id})">
+      <img class="vc-img" src="${x(v.img)||'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=600&q=80'}" alt="${x(v.name)}" onerror="this.src='https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=600&q=80'">
+      <div class="vc-body">
+        <div class="vc-hd"><div class="vc-name">${x(v.name)}</div><span class="pbadge p${v.level}">${ll[v.level]||''}</span></div>
+        <div class="vc-tags"><span class="tag tag-p">${x(v.district||'')}</span><span class="tag tag-c">${x(v.type||'')}</span>${(v.tags||[]).slice(0,2).map(t=>`<span class="tag">#${x(t)}</span>`).join('')}</div>
+        <button class="vc-cta" onclick="event.stopPropagation();goVenue(${v.id})">${x(v.cta||'Megnézem →')}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════════════
+// VENUE DETAIL
+// ═══════════════════════════════════════════════
+function renderVenueDetail(v){
+  const evs=DB.events.filter(e=>e.venueId===v.id);
+  document.getElementById('vDetailContent').innerHTML=`
+    <img class="vhero" src="${x(v.img)||'https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=1200&q=80'}" alt="${x(v.name)}" onerror="this.src='https://images.unsplash.com/photo-1566417713940-fe7c737a9ef2?w=1200&q=80'">
+    <div class="vdw">
+      <button class="back-btn" onclick="go('helyszinek')">← Vissza a helyszínekhez</button>
+      <div class="vd-grid">
+        <div>
+          <h1 class="vd-title">${x(v.name)}</h1>
+          <div class="vd-htags"><span class="tag tag-p">${x(v.district||'')}</span><span class="tag tag-c">${x(v.type||'')}</span>${(v.tags||[]).map(t=>`<span class="tag">#${x(t)}</span>`).join('')}</div>
+          <p class="vd-desc">${x(v.desc||'')}</p>
+          <button class="vd-cta" onclick="if('${x(v.link||'')}')window.open('${x(v.link||'')}','_blank')">${x(v.cta||'Megnézem! ⚡')}</button>
+          ${evs.length?`<div class="sec-title">Aktuális események</div>${evs.map(e=>ecardHTML(e,v)).join('')}`:''}
+        </div>
+        <div class="vd-sidebar">
+          <div class="vmap-box" id="vdMap"></div>
+          <div class="vinfo">
+            <div class="vinfo-row"><span class="vinfo-lbl">Cím</span><span class="vinfo-val">${x(v.address||'—')}</span></div>
+            <div class="vinfo-row"><span class="vinfo-lbl">Nyitvatartás</span><span class="vinfo-val">${x(v.hours||'—')}</span></div>
+            <div class="vinfo-row"><span class="vinfo-lbl">Típus</span><span class="vinfo-val">${x(v.type||'—')}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  setTimeout(()=>{
+    const el=document.getElementById('vdMap');
+    if(!el||el._leaflet_id)return;
+    const m=L.map('vdMap',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false}).setView([v.lat||47.500,v.lng||19.053],15);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(m);
+    L.marker([v.lat||47.500,v.lng||19.053],{icon:neonIcon(v.level)}).addTo(m);
+  },120);
+}
+
+// ═══════════════════════════════════════════════
+// EVENTS
+// ═══════════════════════════════════════════════
+function fillEvenVenFilter(){
+  const s=document.getElementById('eVF');if(!s)return;
+  s.innerHTML='<option value="">Minden helyszín</option>'+DB.venues.map(v=>`<option value="${v.id}">${x(v.name)}</option>`).join('');
+}
+function renderEvents(){
+  const q=(document.getElementById('eSearch')?.value||'').toLowerCase();
+  const vf=document.getElementById('eVF')?.value||'';
+  const ff=document.getElementById('eFF')?.value||'';
+  let evs=DB.events.filter(e=>{
+    if(q&&!e.name.toLowerCase().includes(q))return false;
+    if(vf&&String(e.venueId)!==vf)return false;
+    if(ff==='free'&&!e.isFree)return false;
+    if(ff==='paid'&&e.isFree)return false;
+    return true;
+  }).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const el=document.getElementById('eList');if(!el)return;
+  if(!evs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div><p>Nincs megjeleníthető esemény.</p></div>';return;}
+  el.innerHTML=evs.map(e=>ecardHTML(e,DB.venues.find(v=>v.id===e.venueId))).join('');
+}
+function ecardHTML(e,venue){
+  const d=e.date?new Date(e.date+'T12:00:00'):null;
+  const day=d?d.getDate():'?';
+  const mon=d?d.toLocaleDateString('hu-HU',{month:'short'}).replace('.','').toUpperCase():'';
+  return`<div class="ec">
+    <div class="edate"><div class="edate-d">${day}</div><div class="edate-m">${mon}</div></div>
+    <div class="econt">
+      ${venue?`<div class="evname">${x(venue.name)}</div>`:''}
+      <div class="etitle">${x(e.name)}</div>
+      ${e.desc?`<div class="edesc">${x(e.desc)}</div>`:''}
+      <div class="emeta"><span class="${e.isFree?'bfree':'bpaid'}">${e.isFree?'Ingyenes':'Fizetős'}</span>${e.time?`<span class="etime">⏰ ${e.time}</span>`:''}</div>
+    </div>
+    ${e.link?`<button class="elink" onclick="window.open('${e.link}','_blank')">Megnézem →</button>`:''}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+// CONTACT
+// ═══════════════════════════════════════════════
+function submitContact(ev){ev.preventDefault();notify('✓ Köszönjük! Hamarosan felvesszük veled a kapcsolatot.');ev.target.reset();}
+
+// ═══════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════
+const LL={1:'Alap',2:'Emelt',3:'Prémium'};
+function renderAV(){
+  document.getElementById('avTable').innerHTML=DB.venues.map(v=>`
+    <tr><td><strong>${x(v.name)}</strong></td><td>${x(v.type||'—')}</td><td>${x(v.district||'—')}</td>
+    <td><span class="pbadge p${v.level}">${LL[v.level]||v.level}</span></td>
+    <td><div class="atd-act"><button class="btn-edit" onclick="openVM(${v.id})">Szerkesztés</button></div></td></tr>
+  `).join('');
+}
+function renderAE(){
+  document.getElementById('aeTable').innerHTML=DB.events.map(e=>{
+    const vn=DB.venues.find(v=>v.id===e.venueId);
+    return`<tr><td><strong>${x(e.name)}</strong></td><td>${vn?x(vn.name):'—'}</td><td>${e.date||'—'}</td>
+    <td><span class="${e.isFree?'bfree':'bpaid'}">${e.isFree?'Ingyenes':'Fizetős'}</span></td>
+    <td><div class="atd-act"><button class="btn-edit" onclick="openEM(${e.id})">Szerkesztés</button></div></td></tr>`;
+  }).join('');
+}
+function switchTab(t){
+  document.querySelectorAll('.atab').forEach((b,i)=>b.classList.toggle('on',['venues','events','settings'][i]===t));
+  document.querySelectorAll('.asec').forEach(s=>s.classList.remove('on'));
+  document.getElementById('asec-'+t)?.classList.add('on');
+}
+function saveSettings(){
+  DB.settings.contactIntro=document.getElementById('sContactIntro').value;
+  saveDB();
+  const m=document.getElementById('savedMsg');m.style.display='inline';
+  setTimeout(()=>m.style.display='none',2200);
+}
+
+// ═══════════════════════════════════════════════
+// VENUE MODAL
+// ═══════════════════════════════════════════════
+let cvid=null;
+function openVM(id){
+  cvid=id||null;const isE=!!id;
+  document.getElementById('vmTitle').textContent=isE?'Helyszín szerkesztése':'Új helyszín';
+  document.getElementById('vmDel').style.display=isE?'inline-flex':'none';
+  if(isE){
+    const v=DB.venues.find(x=>x.id===id);if(!v)return;
+    sv('vmId',v.id);sv('vmName',v.name);sv('vmType',v.type,'s');sv('vmDist',v.district);sv('vmAddr',v.address);
+    sv('vmLat',v.lat);sv('vmLng',v.lng);sv('vmLv',v.level,'s');sv('vmHours',v.hours);
+    sv('vmTags',(v.tags||[]).join(', '));sv('vmDesc',v.desc);sv('vmCta',v.cta);sv('vmImg',v.img);
+  }else{
+    ['vmId','vmName','vmDist','vmAddr','vmLat','vmLng','vmHours','vmTags','vmDesc','vmCta','vmImg'].forEach(i=>sv(i,''));
+    sv('vmType','kocsma','s');sv('vmLv','1','s');
+  }
+  document.getElementById('vmModal').classList.add('open');
+}
+function closeVM(){document.getElementById('vmModal').classList.remove('open');cvid=null;}
+function saveVenue(){
+  const name=document.getElementById('vmName').value.trim();
+  if(!name){alert('A helyszín neve kötelező!');return;}
+  const v={name,type:document.getElementById('vmType').value,district:document.getElementById('vmDist').value.trim(),address:document.getElementById('vmAddr').value.trim(),lat:parseFloat(document.getElementById('vmLat').value)||47.500,lng:parseFloat(document.getElementById('vmLng').value)||19.053,level:parseInt(document.getElementById('vmLv').value)||1,hours:document.getElementById('vmHours').value.trim(),tags:document.getElementById('vmTags').value.split(',').map(t=>t.trim()).filter(Boolean),desc:document.getElementById('vmDesc').value.trim(),cta:document.getElementById('vmCta').value.trim(),img:document.getElementById('vmImg').value.trim()};
+  if(cvid){const i=DB.venues.findIndex(x=>x.id===cvid);if(i>=0)DB.venues[i]={...DB.venues[i],...v};}
+  else{const mx=DB.venues.reduce((m,x)=>Math.max(m,x.id),0);DB.venues.push({id:mx+1,...v});}
+  saveDB();closeVM();renderAV();notify('✓ Helyszín mentve!');
+}
+function delVenue(){
+  if(!cvid||!confirm('Biztosan törlöd ezt a helyszínt?'))return;
+  DB.venues=DB.venues.filter(v=>v.id!==cvid);
+  DB.events=DB.events.filter(e=>e.venueId!==cvid);
+  saveDB();closeVM();renderAV();renderAE();notify('Helyszín törölve.');
+}
+
+// ═══════════════════════════════════════════════
+// EVENT MODAL
+// ═══════════════════════════════════════════════
+let ceid=null;
+function openEM(id){
+  ceid=id||null;const isE=!!id;
+  document.getElementById('emTitle').textContent=isE?'Esemény szerkesztése':'Új esemény';
+  document.getElementById('emDel').style.display=isE?'inline-flex':'none';
+  const vsel=document.getElementById('emVenue');
+  vsel.innerHTML=DB.venues.map(v=>`<option value="${v.id}">${x(v.name)}</option>`).join('');
+  if(isE){
+    const e=DB.events.find(x=>x.id===id);if(!e)return;
+    sv('emName',e.name);vsel.value=e.venueId;sv('emDate',e.date);sv('emTime',e.time);
+    document.getElementById('emFree').checked=!!e.isFree;
+    document.getElementById('emFreeLbl').textContent=e.isFree?'Ingyenes':'Fizetős';
+    sv('emLink',e.link);sv('emDesc',e.desc);sv('emImg',e.img);
+  }else{
+    ['emName','emDate','emTime','emLink','emDesc','emImg'].forEach(i=>sv(i,''));
+    document.getElementById('emFree').checked=true;
+    document.getElementById('emFreeLbl').textContent='Ingyenes';
+  }
+  document.getElementById('emModal').classList.add('open');
+}
+function closeEM(){document.getElementById('emModal').classList.remove('open');ceid=null;}
+function saveEvent(){
+  const name=document.getElementById('emName').value.trim();
+  if(!name){alert('Az esemény neve kötelező!');return;}
+  const e={name,venueId:parseInt(document.getElementById('emVenue').value),date:document.getElementById('emDate').value,time:document.getElementById('emTime').value,isFree:document.getElementById('emFree').checked,link:document.getElementById('emLink').value.trim(),desc:document.getElementById('emDesc').value.trim(),img:document.getElementById('emImg').value.trim()};
+  if(ceid){const i=DB.events.findIndex(x=>x.id===ceid);if(i>=0)DB.events[i]={...DB.events[i],...e};}
+  else{const mx=DB.events.reduce((m,x)=>Math.max(m,x.id),0);DB.events.push({id:mx+1,...e});}
+  saveDB();closeEM();renderAE();notify('✓ Esemény mentve!');
+}
+function delEvent(){
+  if(!ceid||!confirm('Biztosan törlöd?'))return;
+  DB.events=DB.events.filter(e=>e.id!==ceid);
+  saveDB();closeEM();renderAE();notify('Esemény törölve.');
+}
+
+// ═══════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════
+function x(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function sv(id,val,t){const el=document.getElementById(id);if(el)el.value=val;}
+let ntT;
+function notify(msg){const n=document.getElementById('notif');n.textContent=msg;n.style.display='block';clearTimeout(ntT);ntT=setTimeout(()=>n.style.display='none',2800);}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+(function(){
+  const h=location.hash.replace('#','');
+  if(h.startsWith('venue-'))goVenue(parseInt(h.slice(6)),false);
+  else if(h&&document.getElementById('page-'+h))go(h,false);
+  else go('home',false);
+})();
+</script>
+</body>
+</html>
