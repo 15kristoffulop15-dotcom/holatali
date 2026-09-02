@@ -638,7 +638,7 @@ function initMap(){
   if(mapReady){setTimeout(()=>{lmap&&lmap.invalidateSize();renderPins();},80);return;}
   setTimeout(()=>{
     lmap=L.map('map',{center:[47.500,19.053],zoom:13,zoomControl:false});
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CARTO',maxZoom:19}).addTo(lmap);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles &copy; Esri',maxZoom:16}).addTo(lmap);
     L.control.zoom({position:'bottomright'}).addTo(lmap);
     lmap.on('click',closeCard);
     mapReady=true;renderPins();
@@ -782,7 +782,7 @@ function renderVenueDetail(v){
     const el=document.getElementById('vdMap');
     if(!el||el._leaflet_id)return;
     const m=L.map('vdMap',{zoomControl:false,attributionControl:false,dragging:false,scrollWheelZoom:false}).setView([v.lat||47.500,v.lng||19.053],15);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(m);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:16}).addTo(m);
     L.marker([v.lat||47.500,v.lng||19.053],{icon:neonIcon(v.level)}).addTo(m);
   },120);
 }
