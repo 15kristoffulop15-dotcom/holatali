@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07070f;--s1:#0d0d1a;--s2:#15152a;--s3:#1c1c35;--brd:#ffffff0d;--brd2:#ffffff1a;--brd3:#ffffff2a;--cyan:#00f5d4;--pink:#ff2d78;--yellow:#f5e642;--purple:#b44fff;--txt:#e0e0f5;--muted:#60609a;--muted2:#9090c0;--fh:'Syne',sans-serif;--fb:'Poppins',sans-serif}
+:root{--bg:#07070f;--s1:#0d0d1a;--s2:#15152a;--s3:#1c1c35;--brd:#ffffff0d;--brd2:#ffffff1a;--brd3:#ffffff2a;--cyan:#00f5d4;--pink:#ff2d78;--yellow:#f5e642;--purple:#b44fff;--txt:#e0e0f5;--muted:#60609a;--muted2:#9090c0;--fh:'Syne',sans-serif;--fb:'Poppins',sans-serif;--nav-blend:50%}
 *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
 body{background:var(--bg);color:var(--txt);font-family:var(--fb);font-size:15px;line-height:1.6;min-height:100vh;overflow-x:hidden}
 a{color:inherit;text-decoration:none}button{cursor:pointer;font-family:var(--fb)}input,textarea,select{font-family:var(--fb)}img{display:block}
@@ -15,8 +15,10 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,7,15,.9);
 .nav-logo{font-family:var(--fh);font-size:1.25rem;font-weight:800;color:#fff;cursor:pointer;letter-spacing:-.5px;white-space:nowrap}
 .nav-logo em{color:var(--pink);text-shadow:0 0 18px var(--pink);font-style:normal}
 .nav-links{display:flex;align-items:center;gap:4px}
-.nav-btn{background:none;border:none;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 13px;border-radius:5px;transition:color .2s,background .2s;white-space:nowrap}
-.nav-btn:hover,.nav-btn.on{color:var(--txt);background:var(--brd2)}
+.nav-btn{background:none;border:none;color:var(--muted);font-size:13.5px;font-weight:500;padding:6px 13px;border-radius:5px;transition:color .2s,background .2s;white-space:nowrap;position:relative}
+.nav-btn:hover{color:var(--txt);background:var(--brd2)}
+.nav-btn.on{background:linear-gradient(90deg,#fff calc(var(--nav-blend) - 25%),var(--pink) calc(var(--nav-blend) + 25%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-btn.on::after{content:'';position:absolute;left:8px;right:8px;bottom:1px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--nav-blend) - 25%),var(--pink) calc(var(--nav-blend) + 25%));opacity:.85}
 .page{display:none}.page.on{display:block}
 #page-home{position:fixed;inset:0;z-index:1}#map{width:100%;height:100%}
 .map-ui{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;width:100%;padding:0 16px}
@@ -78,7 +80,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,7,15,.9);
 .vinfo-row:last-child{border-bottom:none}
 .vinfo-lbl{color:var(--muted);min-width:95px;font-size:12.5px;flex-shrink:0}.vinfo-val{color:var(--txt)}
 .sec-title{font-family:var(--fh);font-size:1.45rem;font-weight:700;color:#fff;margin-bottom:18px;margin-top:36px}
-.ec{background:var(--s1);border:1px solid var(--brd);border-radius:10px;padding:18px;display:flex;gap:14px;align-items:flex-start;margin-bottom:11px;transition:border-color .2s}
+.ec{background:var(--s1);border:1px solid var(--brd);border-radius:10px;padding:18px;display:flex;gap:14px;align-items:flex-start;margin-bottom:11px;transition:border-color .2s,outline .2s}
 .ec:hover{border-color:var(--brd2)}
 .edate{background:var(--s2);border-radius:8px;padding:9px;text-align:center;min-width:50px;flex-shrink:0}
 .edate-d{font-family:var(--fh);font-size:1.45rem;font-weight:800;color:#fff;line-height:1}
@@ -87,10 +89,11 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,7,15,.9);
 .etitle{font-family:var(--fh);font-size:1.06rem;font-weight:700;color:#fff;margin-bottom:5px}
 .edesc{font-size:12.5px;color:var(--muted2);margin-bottom:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .emeta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.bfree{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:3px;background:rgba(0,245,212,.12);color:var(--cyan);border:1px solid rgba(0,245,212,.3)}
-.bpaid{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:3px;background:rgba(255,45,120,.12);color:var(--pink);border:1px solid rgba(255,45,120,.3)}
-.etime{font-size:12px;color:var(--muted)}
-.elink{background:none;border:1px solid var(--brd2);color:var(--txt);padding:6px 13px;border-radius:4px;font-size:12px;font-weight:600;transition:all .2s;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex-shrink:0;cursor:pointer}
+.bfree{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 11px;border-radius:20px;background:transparent;color:#00FF9D;border:1.5px solid #00FF9D;box-shadow:0 0 8px #00ff9d66,inset 0 0 8px #00ff9d1a}
+.bpaid{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 11px;border-radius:20px;background:transparent;color:#F36430;border:1.5px solid #F36430;box-shadow:0 0 8px #f3643066,inset 0 0 8px #f364301a}
+.etime{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.ec-acts{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.elink{background:none;border:1px solid var(--brd2);color:var(--txt);padding:6px 13px;border-radius:4px;font-size:12px;font-weight:600;transition:all .2s;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;flex-shrink:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;justify-content:center}
 .elink:hover{border-color:var(--cyan);color:var(--cyan)}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:44px}
 .cintro{color:var(--muted2);font-size:14.5px;line-height:1.85;margin-bottom:28px}
@@ -102,7 +105,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,7,15,.9);
 .cbx h3{font-family:var(--fh);color:#fff;margin-bottom:14px;font-size:1.05rem}
 .cbx p{color:var(--muted2);font-size:13.5px;line-height:1.9}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 26px;border:none;border-radius:6px;font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;cursor:pointer;transition:all .2s}
-.btn-pk{background:var(--pink);color:#fff}.btn-pk:hover{box-shadow:0 0 24px rgba(255,45,120,.4);transform:translateY(-1px)}
+.btn-pk{background:var(--pink);color:#000}.btn-pk:hover{box-shadow:0 0 24px var(--pink);transform:translateY(-1px)}
 .btn-sec{background:transparent;color:var(--txt);border:1px solid var(--brd2)}.btn-sec:hover{background:var(--s2);border-color:var(--brd3)}
 .btn-danger{background:rgba(255,45,78,.12);color:#ff4d6d;border:1px solid rgba(255,45,78,.3);padding:8px 15px;font-size:12px}
 .btn-danger:hover{background:rgba(255,45,78,.22)}
@@ -116,8 +119,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(7,7,15,.9);
 .al-logo em{color:var(--pink);font-style:normal}.al-sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px}
 .al-err{background:rgba(255,45,78,.1);border:1px solid rgba(255,45,78,.3);color:#ff4d6d;padding:9px 14px;border-radius:6px;font-size:13px;margin-bottom:14px;display:none}
 .aw{max-width:1080px;margin:0 auto;padding:78px 22px 80px}
-.atabs{display:flex;gap:3px;background:var(--s1);border:1px solid var(--brd2);padding:4px;border-radius:8px;margin-bottom:26px;width:fit-content}
-.atab{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;padding:7px 18px;border-radius:6px;transition:all .2s}
+.atabs{display:flex;gap:3px;background:var(--s1);border:1px solid var(--brd2);padding:4px;border-radius:8px;margin-bottom:26px;width:fit-content;flex-wrap:wrap}
+.atab{background:none;border:none;color:var(--muted);font-size:13px;font-weight:600;padding:7px 18px;border-radius:6px;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
 .atab.on{background:var(--s2);color:var(--txt)}
 .asec{display:none}.asec.on{display:block}
 .al-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
@@ -143,7 +146,7 @@ footer{background:var(--s1);border-top:1px solid var(--brd);padding:28px 22px;te
 .flinks{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin-bottom:10px}
 .flink{color:var(--muted);font-size:12.5px;cursor:pointer;transition:color .2s}.flink:hover{color:var(--txt)}
 .fcopy{color:var(--muted);font-size:11.5px}.fcopy em{color:var(--pink);font-style:normal}
-.empty{text-align:center;padding:70px 22px;color:var(--muted)}.empty-icon{font-size:2.8rem;margin-bottom:14px}
+.empty{text-align:center;padding:70px 22px;color:var(--muted)}.empty-icon{margin-bottom:14px;display:flex;justify-content:center}
 .spage{max-width:720px}.spage p{color:var(--muted2);font-size:14px;line-height:1.95;margin-bottom:14px}
 .spage h3{color:var(--txt);font-size:14.5px;font-weight:600;margin-top:22px;margin-bottom:6px}
 .notif{position:fixed;bottom:24px;right:24px;background:var(--s2);border:1px solid var(--cyan);color:var(--cyan);padding:11px 18px;border-radius:8px;font-size:13px;font-weight:600;z-index:5000;display:none;animation:slideUp .25s ease}
@@ -156,18 +159,18 @@ footer{background:var(--s1);border-top:1px solid var(--brd);padding:28px 22px;te
 .filtrow{display:flex;align-items:center;justify-content:space-between;background:var(--s2);border-radius:7px;padding:8px 12px;margin-bottom:7px;font-size:13px}
 .filt-add{display:grid;grid-template-columns:1fr 70px 1fr auto;gap:8px;margin-top:10px}
 .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:24px}
-.pcard{background:var(--s1);border:1px solid var(--brd2);border-radius:14px;padding:26px 22px;display:flex;flex-direction:column;gap:14px}
-.pcard-name{font-family:var(--fh);font-size:1.35rem;font-weight:800}
-.pcard-feat{list-style:none;color:var(--muted2);font-size:13.5px;line-height:1.9;flex:1}
+.pcard{background:var(--s1);border:1px solid var(--brd2);border-radius:14px;padding:26px 22px;display:flex;flex-direction:column;gap:6px}
+.pcard-name{font-family:var(--fh);font-size:1.35rem;font-weight:800;margin-bottom:8px}
+.pcard-feat{list-style:none;color:var(--muted2);font-size:13.5px;line-height:1.9;margin-bottom:8px}
 .pcard-feat li{padding-left:16px;position:relative}
 .pcard-feat li::before{content:'✓';position:absolute;left:0;color:var(--cyan)}
+.pcard .btn{margin-top:auto}
 .sic{background:var(--s2);border:1px solid var(--brd2);width:40px;height:40px;border-radius:50%;font-size:17px;display:inline-flex;align-items:center;justify-content:center;transition:all .2s;margin-right:8px}
 .sic:hover{border-color:var(--pink);transform:translateY(-2px)}
 .settings-sub{font-family:var(--fh);color:#fff;font-size:1rem;margin:26px 0 12px;padding-top:20px;border-top:1px solid var(--brd)}
 .settings-sub:first-child{margin-top:0;padding-top:0;border-top:none}
 .savedok{display:none;margin-left:10px;color:var(--cyan);font-size:12.5px}
 input[type=color].fi{padding:4px;height:42px;cursor:pointer}
-.atabs{flex-wrap:wrap}
 .blog-card{background:var(--s1);border:1px solid var(--brd);border-radius:12px;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s;cursor:pointer}
 .blog-card:hover{transform:translateY(-5px);border-color:var(--brd3);box-shadow:0 14px 44px rgba(0,0,0,.45)}
 .blog-img{width:100%;height:185px;object-fit:cover;background:var(--s2)}
@@ -187,11 +190,16 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
 .lightbox.open{display:flex}
 .lightbox img{max-width:90vw;max-height:78vh;border-radius:10px;object-fit:contain}
 .lightbox-cap{color:var(--muted2);font-size:14px;text-align:center;max-width:600px}
-.lightbox-x{position:absolute;top:20px;right:24px;background:rgba(255,255,255,.08);border:1px solid var(--brd2);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.lightbox-x{position:absolute;top:20px;right:24px;background:rgba(255,255,255,.08);border:1px solid var(--brd2);color:#fff;width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .gal-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:16px}
 .gal-admin-item{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--s2)}
 .gal-admin-item img{width:100%;height:100%;object-fit:cover}
-.gal-admin-item button{position:absolute;top:6px;right:6px;background:rgba(255,45,78,.85);border:none;color:#fff;width:24px;height:24px;border-radius:50%;font-size:13px;cursor:pointer}
+.gal-admin-item button{position:absolute;top:6px;right:6px;background:rgba(255,45,78,.85);border:none;color:#fff;width:24px;height:24px;border-radius:50%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.nico{display:inline-flex;width:1em;height:1em;vertical-align:-0.15em;flex-shrink:0}
+.nico svg{width:100%;height:100%;filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor)}
+.nico img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 4px rgba(255,255,255,.5))}
+.nico-lg{width:44px!important;height:44px!important;color:var(--muted)}
+.icon-row{display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:8px;padding:8px 12px;margin-bottom:6px}
 @media(max-width:780px){.vd-grid{grid-template-columns:1fr}.cgrid{grid-template-columns:1fr}.tcol2{grid-template-columns:1fr}.nav-btn.hide-mob{display:none}.pw{padding:76px 16px 60px}.aw{padding:76px 16px 60px}.tierrow{grid-template-columns:1fr}}
 @media(max-width:500px){nav{padding:0 16px}.map-search-row{width:calc(100vw - 32px)}}
 </style>
@@ -208,6 +216,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
     <button class="nav-btn hide-mob" id="nb-galeria" onclick="go('galeria')">Galéria</button>
     <button class="nav-btn hide-mob" id="nb-partnerek" onclick="go('partnerek')">Partnereink</button>
     <button class="nav-btn hide-mob" id="nb-kapcsolat" onclick="go('kapcsolat')">Kapcsolat</button>
+    <button class="nav-btn" onclick="location.href='mailto:'+((DB.settings.contact_info&&DB.settings.contact_info.email)||'hello@holatali.hu')" title="Visszajelzés küldése"><span class="nico" data-ico="mail"></span></button>
   </div>
 </nav>
 
@@ -216,7 +225,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
   <div id="map"></div>
   <div class="map-ui">
     <div class="map-search-row">
-      <span style="font-size:17px;flex-shrink:0">🔍</span>
+      <span class="nico" data-ico="search" style="width:17px;height:17px;flex-shrink:0"></span>
       <input id="mapQ" type="text" placeholder="Mit keresel ma este?" oninput="filterPins()">
     </div>
     <div class="map-filters" id="mapFiltersWrap">
@@ -224,7 +233,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
     </div>
   </div>
   <div class="mcard" id="mapCard">
-    <button class="mcard-x" onclick="closeCard()">✕</button>
+    <button class="mcard-x" onclick="closeCard()"><span class="nico" data-ico="close" style="width:12px;height:12px"></span></button>
     <img class="mcard-img" id="mcImg" src="" alt="">
     <div class="mcard-body">
       <div class="mcard-type" id="mcType"></div>
@@ -296,7 +305,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
 </div>
 
 <div class="lightbox" id="lightbox" onclick="if(event.target===this)closeLightbox()">
-  <button class="lightbox-x" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-x" onclick="closeLightbox()"><span class="nico" data-ico="close" style="width:14px;height:14px"></span></button>
   <img id="lbImg" src="" alt="">
   <div class="lightbox-cap" id="lbCap"></div>
 </div>
@@ -384,11 +393,12 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
       </div>
     </div>
     <div class="atabs">
-      <button class="atab on" onclick="switchTab('venues')">🏢 Helyszínek</button>
-      <button class="atab" onclick="switchTab('events')">🎉 Események</button>
-      <button class="atab" onclick="switchTab('blog')">📝 Blog</button>
-      <button class="atab" onclick="switchTab('galeria')">🖼️ Galéria</button>
-      <button class="atab" onclick="switchTab('settings')">⚙️ Beállítások</button>
+      <button class="atab on" onclick="switchTab('venues')"><span class="nico" data-ico="building"></span> Helyszínek</button>
+      <button class="atab" onclick="switchTab('events')"><span class="nico" data-ico="party"></span> Események</button>
+      <button class="atab" onclick="switchTab('blog')"><span class="nico" data-ico="doc"></span> Blog</button>
+      <button class="atab" onclick="switchTab('galeria')"><span class="nico" data-ico="image"></span> Galéria</button>
+      <button class="atab" onclick="switchTab('import')"><span class="nico" data-ico="upload"></span> Import</button>
+      <button class="atab" onclick="switchTab('settings')"><span class="nico" data-ico="gear"></span> Beállítások</button>
     </div>
     <div id="asec-venues" class="asec on">
       <div class="al-hd"><h2 style="font-family:var(--fh);font-size:1.15rem;color:#fff">Helyszínek</h2><button class="btn btn-pk" onclick="openVM()">+ Új helyszín</button></div>
@@ -406,8 +416,17 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
       <div class="al-hd"><h2 style="font-family:var(--fh);font-size:1.15rem;color:#fff">Galéria</h2></div>
       <div class="fg"><label class="fl">Képaláírás (opcionális, az új képhez)</label><input type="text" class="fi" id="galCaption" placeholder="pl. Szombat esti hangulat a Szimplában"></div>
       <input type="file" accept="image/*" id="galFile" style="display:none" onchange="uploadGalleryImage(event)">
-      <button type="button" class="btn btn-pk" onclick="document.getElementById('galFile').click()">📁 Kép feltöltése a galériába</button>
+      <button type="button" class="btn btn-pk" onclick="document.getElementById('galFile').click()"><span class="nico" data-ico="upload"></span> Kép feltöltése a galériába</button>
       <div class="gal-admin-grid" id="galAdminGrid"></div>
+    </div>
+    <div id="asec-import" class="asec">
+      <div class="al-hd"><h2 style="font-family:var(--fh);font-size:1.15rem;color:#fff">Import & szűrés</h2></div>
+      <p style="color:var(--muted2);font-size:13px;margin-bottom:14px;max-width:640px">Tölts fel egy Excel/CSV fájlt bármilyen forrásból (pl. egy külső Maps-scraper export). A rendszer a megadott szabályok szerint (kategória include/exclude, értékelés ≥3.5, értékelésszám 25–1500, csak $/$$ árkategória, felnőtt-tartalom kizárása) leszűri a sorokat, és letöltheted Excelbe a megfelelőket — a Helyszínek fülre utólag, kézzel viszed fel őket, amiket be szeretnél tenni.</p>
+      <input type="file" accept=".xlsx,.xls,.csv" style="display:none" id="impFile" onchange="handleImportFile(event)">
+      <button type="button" class="btn btn-pk" onclick="document.getElementById('impFile').click()"><span class="nico" data-ico="upload"></span> Fájl feltöltése</button>
+      <button type="button" class="btn btn-sec" onclick="downloadFilteredExcel()" style="margin-left:8px">Szűrt lista letöltése (.xlsx)</button>
+      <p id="impSummary" style="color:var(--muted);font-size:13px;margin:14px 0"></p>
+      <div style="overflow-x:auto"><table class="at"><thead><tr><th>Név</th><th>Kategória</th><th>Érték.</th><th>Db</th><th>Ár</th><th>Státusz</th></tr></thead><tbody id="impTable"></tbody></table></div>
     </div>
     <div id="asec-settings" class="asec">
       <div style="max-width:640px">
@@ -417,9 +436,9 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
         <button class="btn btn-pk" onclick="saveContactIntro()">Mentés</button><span id="svContact" class="savedok">✓ Mentve!</span>
 
         <div class="settings-sub">Kapcsolati adatok (Elérhetőségeink box)</div>
-        <div class="fg"><label class="fl">📧 E-mail cím</label><input type="text" class="fi" id="sCEmail" placeholder="hello@holatali.hu"></div>
-        <div class="fg"><label class="fl">📱 Telefonszám</label><input type="text" class="fi" id="sCPhone" placeholder="+36 30 000 0000"></div>
-        <div class="fg"><label class="fl">📍 Cím</label><input type="text" class="fi" id="sCAddress" placeholder="Budapest, Magyarország"></div>
+        <div class="fg"><label class="fl"><span class="nico" data-ico="mail"></span> E-mail cím</label><input type="text" class="fi" id="sCEmail" placeholder="hello@holatali.hu"></div>
+        <div class="fg"><label class="fl"><span class="nico" data-ico="phone"></span> Telefonszám</label><input type="text" class="fi" id="sCPhone" placeholder="+36 30 000 0000"></div>
+        <div class="fg"><label class="fl"><span class="nico" data-ico="pin"></span> Cím</label><input type="text" class="fi" id="sCAddress" placeholder="Budapest, Magyarország"></div>
         <button class="btn btn-pk" onclick="saveContactInfo()">Mentés</button><span id="svCInfo" class="savedok">✓ Mentve!</span>
 
         <div class="settings-sub">Kereső feliratok és szövegek</div>
@@ -431,9 +450,10 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
 
         <div class="settings-sub">Színek és betűtípusok</div>
         <div class="tcol2">
-          <div class="fg"><label class="fl">Pink szín</label><input type="color" class="fi" id="sPink"></div>
-          <div class="fg"><label class="fl">Cyan szín</label><input type="color" class="fi" id="sCyan"></div>
-          <div class="fg"><label class="fl">Sárga szín</label><input type="color" class="fi" id="sYellow"></div>
+          <div class="fg"><label class="fl">Elsődleges szín (Acid zöld)</label><input type="color" class="fi" id="sPink"></div>
+          <div class="fg"><label class="fl">Másodlagos szín (Elektromos sárga)</label><input type="color" class="fi" id="sCyan"></div>
+          <div class="fg"><label class="fl">Harmadlagos / tartalék szín</label><input type="color" class="fi" id="sYellow"></div>
+          <div class="fg"><label class="fl">Nav felirat átmenet pozíciója (%)</label><input type="number" min="0" max="100" class="fi" id="sNavBlend"></div>
           <div class="fg"><label class="fl">Fejléc betűtípus</label>
             <select class="fi" id="sFontH">
               <option value="Syne">Syne</option>
@@ -455,10 +475,38 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
         </div>
         <button class="btn btn-pk" onclick="saveTheme()">Mentés</button><span id="svTheme" class="savedok">✓ Mentve!</span>
 
+        <div class="settings-sub">Események fül saját betűtípusa <small style="color:var(--muted);text-transform:none;letter-spacing:0">(üresen az általánost használja)</small></div>
+        <div class="tcol2">
+          <div class="fg"><label class="fl">Elsődleges (fejléc)</label>
+            <select class="fi" id="sEvFontH">
+              <option value="">Alapértelmezett</option>
+              <option value="Syne">Syne</option>
+              <option value="Space Grotesk">Space Grotesk</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Sora">Sora</option>
+              <option value="Outfit">Outfit</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Másodlagos (törzs)</label>
+            <select class="fi" id="sEvFontB">
+              <option value="">Alapértelmezett</option>
+              <option value="Poppins">Poppins</option>
+              <option value="Inter">Inter</option>
+              <option value="Karla">Karla</option>
+              <option value="Manrope">Manrope</option>
+              <option value="Work Sans">Work Sans</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-pk" onclick="saveEventsFont()">Mentés</button><span id="svEvFont" class="savedok">✓ Mentve!</span>
+
+        <div class="settings-sub">Ikonok <small style="color:var(--muted);text-transform:none;letter-spacing:0">(saját neon ikon feltöltése bármelyik alapikon helyett)</small></div>
+        <div id="sIconGrid"></div>
+
         <div class="settings-sub">Social média linkek</div>
-        <div class="fg"><label class="fl">📸 Instagram URL</label><input type="text" class="fi" id="sIG" placeholder="https://instagram.com/…"></div>
-        <div class="fg"><label class="fl">📘 Facebook URL</label><input type="text" class="fi" id="sFB" placeholder="https://facebook.com/…"></div>
-        <div class="fg"><label class="fl">🎵 TikTok URL</label><input type="text" class="fi" id="sTT" placeholder="https://tiktok.com/@…"></div>
+        <div class="fg"><label class="fl"><span class="nico" data-ico="camera"></span> Instagram URL</label><input type="text" class="fi" id="sIG" placeholder="https://instagram.com/…"></div>
+        <div class="fg"><label class="fl"><span class="nico" data-ico="facebook"></span> Facebook URL</label><input type="text" class="fi" id="sFB" placeholder="https://facebook.com/…"></div>
+        <div class="fg"><label class="fl"><span class="nico" data-ico="music"></span> TikTok URL</label><input type="text" class="fi" id="sTT" placeholder="https://tiktok.com/@…"></div>
         <button class="btn btn-pk" onclick="saveSocials()">Mentés</button><span id="svSocials" class="savedok">✓ Mentve!</span>
 
         <div class="settings-sub">Szűrők kezelése (térkép + Helyszínek oldal)</div>
@@ -470,10 +518,10 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
           <button class="btn btn-sec" onclick="addFilter()">+ Hozzáad</button>
         </div>
 
-        <div class="settings-sub">Partner szintek (Alap / Emelt / Prémium)</div>
-        <div class="tierrow"><input type="text" class="fi" id="tName1" placeholder="1. szint neve"><input type="color" id="tColor1"><textarea class="ft" id="tFeat1" placeholder="Egy funkció soronként" style="min-height:70px"></textarea></div>
-        <div class="tierrow"><input type="text" class="fi" id="tName2" placeholder="2. szint neve"><input type="color" id="tColor2"><textarea class="ft" id="tFeat2" placeholder="Egy funkció soronként" style="min-height:70px"></textarea></div>
-        <div class="tierrow"><input type="text" class="fi" id="tName3" placeholder="3. szint neve"><input type="color" id="tColor3"><textarea class="ft" id="tFeat3" placeholder="Egy funkció soronként" style="min-height:70px"></textarea></div>
+        <div class="settings-sub">Partner szintek (Alap / Emelt / Prémium) <small style="color:var(--muted);text-transform:none;letter-spacing:0">— írj "- " -t egy sor elé, ha pipás felsorolásként szeretnéd, hagyd üresen sima bekezdésnek</small></div>
+        <div class="tierrow"><input type="text" class="fi" id="tName1" placeholder="1. szint neve"><input type="color" id="tColor1"><textarea class="ft" id="tFeat1" placeholder="Sima bekezdés vagy - Pipás sor" style="min-height:70px"></textarea></div>
+        <div class="tierrow"><input type="text" class="fi" id="tName2" placeholder="2. szint neve"><input type="color" id="tColor2"><textarea class="ft" id="tFeat2" placeholder="Sima bekezdés vagy - Pipás sor" style="min-height:70px"></textarea></div>
+        <div class="tierrow"><input type="text" class="fi" id="tName3" placeholder="3. szint neve"><input type="color" id="tColor3"><textarea class="ft" id="tFeat3" placeholder="Sima bekezdés vagy - Pipás sor" style="min-height:70px"></textarea></div>
         <button class="btn btn-pk" onclick="saveTiers()">Mentés</button><span id="svTiers" class="savedok">✓ Mentve!</span>
 
         <div class="settings-sub">Admin jelszó módosítása</div>
@@ -509,7 +557,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
         <label class="fl">Borítókép</label>
         <div class="upl-row">
           <input type="file" accept="image/*" id="vmImgFile" style="display:none" onchange="handleImgUpload(event,'vmImg','vmImgPrev')">
-          <button type="button" class="btn btn-sec" onclick="document.getElementById('vmImgFile').click()">📁 Kép feltöltése</button>
+          <button type="button" class="btn btn-sec" onclick="document.getElementById('vmImgFile').click()"><span class="nico" data-ico="upload"></span> Kép feltöltése</button>
           <span style="color:var(--muted);font-size:12px">vagy add meg a kép URL-jét lent</span>
         </div>
         <input type="text" class="fi" id="vmImg" placeholder="https://… (vagy tölts fel képet fent)" style="margin-top:8px" oninput="document.getElementById('vmImgPrev').src=this.value">
@@ -547,7 +595,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
       <label class="fl">Kép</label>
       <div class="upl-row">
         <input type="file" accept="image/*" id="emImgFile" style="display:none" onchange="handleImgUpload(event,'emImg','emImgPrev')">
-        <button type="button" class="btn btn-sec" onclick="document.getElementById('emImgFile').click()">📁 Kép feltöltése</button>
+        <button type="button" class="btn btn-sec" onclick="document.getElementById('emImgFile').click()"><span class="nico" data-ico="upload"></span> Kép feltöltése</button>
         <span style="color:var(--muted);font-size:12px">vagy URL lent</span>
       </div>
       <input type="text" class="fi" id="emImg" placeholder="https://…" style="margin-top:8px" oninput="document.getElementById('emImgPrev').src=this.value">
@@ -574,7 +622,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
       <label class="fl">Borítókép</label>
       <div class="upl-row">
         <input type="file" accept="image/*" id="bpImgFile" style="display:none" onchange="handleImgUpload(event,'bpImg','bpImgPrev')">
-        <button type="button" class="btn btn-sec" onclick="document.getElementById('bpImgFile').click()">📁 Kép feltöltése</button>
+        <button type="button" class="btn btn-sec" onclick="document.getElementById('bpImgFile').click()"><span class="nico" data-ico="upload"></span> Kép feltöltése</button>
         <span style="color:var(--muted);font-size:12px">vagy URL lent</span>
       </div>
       <input type="text" class="fi" id="bpImg" placeholder="https://…" style="margin-top:8px" oninput="document.getElementById('bpImgPrev').src=this.value">
@@ -614,6 +662,7 @@ input[type=color].fi{padding:4px;height:42px;cursor:pointer}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 // ═══════════════════════════════════════════════
 // SUPABASE
@@ -624,8 +673,8 @@ const sb=supabase.createClient(SB_URL,SB_ANON);
 let currentSession=null;
 
 const DEFAULT_UI_TEXTS={venueSearchPlaceholder:'Keresés név vagy hashtag szerint…',mapSearchPlaceholder:'Mit keresel ma este?',venuesSubtitle:'Fedezd fel Budapest legjobb éjszakai helyeit',eventsSubtitle:'Mi történik a városban?'};
-const DEFAULT_THEME={pink:'#ff2d78',cyan:'#00f5d4',yellow:'#f5e642',fontHeading:'Syne',fontBody:'Poppins'};
-const DEFAULT_TIERS=[{level:1,name:'Alap',color:'#00f5d4',features:['Alap listázás a térképen','Megjelenés a Helyszínek oldalon']},{level:2,name:'Emelt',color:'#ff2d78',features:['Kiemelt jelölő a térképen','Nagyobb pin méret','Események kiemelt megjelenítése']},{level:3,name:'Prémium',color:'#f5e642',features:['Legnagyobb, legfeltűnőbb térkép jelölő','Kiemelt pozíció a listákban','Korlátlan esemény hirdetés','Prioritásos ügyfélszolgálat']}];
+const DEFAULT_THEME={pink:'#7CFF00',cyan:'#F5FF00',yellow:'#FF6A00',fontHeading:'Syne',fontBody:'Poppins',navBlend:50};
+const DEFAULT_TIERS=[{level:1,name:'Alap',color:'#00f5d4',features:['- Alap listázás a térképen','- Megjelenés a Helyszínek oldalon']},{level:2,name:'Emelt',color:'#ff2d78',features:['- Kiemelt jelölő a térképen','- Nagyobb pin méret','- Események kiemelt megjelenítése']},{level:3,name:'Prémium',color:'#f5e642',features:['- Legnagyobb, legfeltűnőbb térkép jelölő','- Kiemelt pozíció a listákban','- Korlátlan esemény hirdetés','- Prioritásos ügyfélszolgálat']}];
 const GFONTS={'Syne':'Syne:wght@700;800','Space Grotesk':'Space+Grotesk:wght@600;700','Playfair Display':'Playfair+Display:wght@700;800','Sora':'Sora:wght@600;700','Outfit':'Outfit:wght@600;700','Poppins':'Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400','Inter':'Inter:wght@300;400;500;600;700','Karla':'Karla:wght@300;400;500;600;700','Manrope':'Manrope:wght@300;400;500;600;700','Work Sans':'Work+Sans:wght@300;400;500;600;700'};
 const DEFAULT_CONTACT={email:'hello@holatali.hu',phone:'+36 30 000 0000',address:'Budapest, Magyarország'};
 
@@ -662,6 +711,64 @@ async function saveSettingsKey(key,value){
   return true;
 }
 function tierByLevel(lv){return (DB.settings.partner_tiers||DEFAULT_TIERS).find(t=>t.level===lv)||{name:'Szint '+lv,color:'#00f5d4',features:[]};}
+
+// ═══════════════════════════════════════════════
+// NEON IKONOK
+// ═══════════════════════════════════════════════
+const ICONS={
+clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+phone:'<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.4 21 3 13.6 3 4c0-.6.4-1 1-1h3.2c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z"/></svg>',
+pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11.5S16.4 3 12 3 5 4.6 5 9.5 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+upload:'<svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>',
+close:'<svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+image:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M21 16l-5.5-5.5a2 2 0 00-2.8 0L4 19"/></svg>',
+doc:'<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M8 12h8M8 16h8M8 8h3"/></svg>',
+calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+building:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-4h4v4"/></svg>',
+party:'<svg viewBox="0 0 24 24"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/><circle cx="12" cy="12" r="4"/></svg>',
+gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>',
+search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+camera:'<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+facebook:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14 8h-1.5A1.5 1.5 0 0011 9.5V11h3l-.4 3H11v6h-3v-6H6.5v-3H8V9a3 3 0 013-3H14z"/></svg>',
+music:'<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+share:'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.7l7.4-4.4M8.3 13.3l7.4 4.4"/></svg>',
+check:'<svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>'
+};
+const ICON_LABELS={clock:'Óra',mail:'Boríték',phone:'Telefon',pin:'Tűző',upload:'Feltöltés',close:'Bezárás (X)',image:'Kép / Galéria',doc:'Dokumentum / Blog',calendar:'Naptár',building:'Épület',party:'Buli / Konfetti',gear:'Fogaskerék',search:'Nagyító',camera:'Kamera / Instagram',facebook:'Facebook',music:'Zene / TikTok',share:'Megosztás',check:'Pipa'};
+function iconMarkup(name){
+  const ov=(DB.settings.icon_overrides||{})[name];
+  if(ov)return `<img src="${x(ov)}" alt="">`;
+  return (ICONS[name]||'').replace('<svg ','<svg fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ');
+}
+function ico(name,cls){return `<span class="nico ${cls||''}">${iconMarkup(name)}</span>`;}
+function hydrateIcons(){document.querySelectorAll('[data-ico]').forEach(el=>{el.classList.add('nico');el.innerHTML=iconMarkup(el.dataset.ico);});}
+function renderIconAdmin(){
+  const wrap=document.getElementById('sIconGrid');if(!wrap)return;
+  const ov=DB.settings.icon_overrides||{};
+  wrap.innerHTML=Object.keys(ICON_LABELS).map(k=>`
+    <div class="icon-row">
+      <span class="nico" style="width:20px;height:20px;color:var(--cyan)">${iconMarkup(k)}</span>
+      <span style="flex:1;font-size:12.5px">${ICON_LABELS[k]}</span>
+      <input type="file" accept="image/*,.svg" style="display:none" id="icf_${k}" onchange="uploadIconOverride(event,'${k}')">
+      <button type="button" class="btn-edit" onclick="document.getElementById('icf_${k}').click()">Csere</button>
+      ${ov[k]?`<button type="button" class="btn-danger" style="padding:5px 10px;font-size:11px" onclick="resetIconOverride('${k}')">Alap</button>`:''}
+    </div>
+  `).join('');
+}
+async function uploadIconOverride(ev,key){
+  const file=ev.target.files[0];if(!file)return;
+  const path=`icons/${key}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g,'_')}`;
+  const {error}=await sb.storage.from('media').upload(path,file,{upsert:false});
+  if(error){alert('Feltöltési hiba: '+error.message);return;}
+  const {data}=sb.storage.from('media').getPublicUrl(path);
+  const ov={...(DB.settings.icon_overrides||{}),[key]:data.publicUrl};
+  if(await saveSettingsKey('icon_overrides',ov)){hydrateIcons();renderIconAdmin();notify('✓ Ikon lecserélve!');}
+}
+async function resetIconOverride(key){
+  const ov={...(DB.settings.icon_overrides||{})};delete ov[key];
+  if(await saveSettingsKey('icon_overrides',ov)){hydrateIcons();renderIconAdmin();notify('Visszaállítva az alap ikonra.');}
+}
 
 // ═══════════════════════════════════════════════
 // ROUTER
@@ -702,10 +809,20 @@ function goPost(id,push=true){
   if(push)history.pushState({page:'post',id},'','#post-'+id);
   window.scrollTo(0,0);
 }
+function goEventAnchor(id,push=true){
+  const e=DB.events.find(x=>x.id===id);if(!e)return;
+  go('esemenyek',false);
+  if(push)history.pushState({page:'event',id},'','#event-'+id);
+  setTimeout(()=>{
+    const el=document.getElementById('ec-'+id);
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid var(--pink)';setTimeout(()=>{el.style.outline='';},2200);}
+  },80);
+}
 window.addEventListener('popstate',()=>{
   const h=location.hash.replace('#','');
   if(h.startsWith('venue-'))goVenue(parseInt(h.slice(6)),false);
   else if(h.startsWith('post-'))goPost(parseInt(h.slice(5)),false);
+  else if(h.startsWith('event-'))goEventAnchor(parseInt(h.slice(6)),false);
   else if(h&&document.getElementById('page-'+h))go(h,false);
   else go('home',false);
 });
@@ -728,20 +845,24 @@ async function doLogout(){await sb.auth.signOut();currentSession=null;go('home')
 // ═══════════════════════════════════════════════
 // THEME / TEXTS
 // ═══════════════════════════════════════════════
+let loadedFontFamilies=new Set(['Syne','Poppins']);
+function ensureGFont(fam){
+  if(!fam||!GFONTS[fam]||loadedFontFamilies.has(fam))return;
+  loadedFontFamilies.add(fam);
+  const link=document.createElement('link');link.rel='stylesheet';
+  link.href='https://fonts.googleapis.com/css2?family='+GFONTS[fam]+'&display=swap';
+  document.head.appendChild(link);
+}
 function applyTheme(t){
   if(!t)return;
   const r=document.documentElement.style;
   if(t.pink)r.setProperty('--pink',t.pink);
   if(t.cyan)r.setProperty('--cyan',t.cyan);
   if(t.yellow)r.setProperty('--yellow',t.yellow);
+  if(t.navBlend!==undefined&&t.navBlend!==null&&t.navBlend!=='')r.setProperty('--nav-blend',t.navBlend+'%');
   if(t.fontHeading)r.setProperty('--fh',`'${t.fontHeading}',sans-serif`);
   if(t.fontBody)r.setProperty('--fb',`'${t.fontBody}',sans-serif`);
-  const fams=[t.fontHeading,t.fontBody].filter(f=>f&&GFONTS[f]);
-  if(fams.length){
-    let link=document.getElementById('dynFontLink');
-    if(!link){link=document.createElement('link');link.id='dynFontLink';link.rel='stylesheet';document.head.appendChild(link);}
-    link.href='https://fonts.googleapis.com/css2?'+fams.map(f=>'family='+GFONTS[f]).join('&')+'&display=swap';
-  }
+  ensureGFont(t.fontHeading);ensureGFont(t.fontBody);
 }
 function applyUiTexts(u){
   if(!u)return;
@@ -749,6 +870,12 @@ function applyUiTexts(u){
   const vs=document.getElementById('vSearch');if(vs&&u.venueSearchPlaceholder)vs.placeholder=u.venueSearchPlaceholder;
   const vsub=document.getElementById('vSubtitle');if(vsub&&u.venuesSubtitle)vsub.textContent=u.venuesSubtitle;
   const esub=document.getElementById('eSubtitle');if(esub&&u.eventsSubtitle)esub.textContent=u.eventsSubtitle;
+}
+function applyEventsFont(){
+  const ef=DB.settings.events_font||{};
+  const el=document.getElementById('page-esemenyek');if(!el)return;
+  if(ef.heading){el.style.setProperty('--fh',`'${ef.heading}',sans-serif`);ensureGFont(ef.heading);}else{el.style.removeProperty('--fh');}
+  if(ef.body){el.style.setProperty('--fb',`'${ef.body}',sans-serif`);ensureGFont(ef.body);}else{el.style.removeProperty('--fb');}
 }
 
 // ═══════════════════════════════════════════════
@@ -851,7 +978,7 @@ function renderVenues(){
     return true;
   });
   const g=document.getElementById('vGrid');if(!g)return;
-  if(!vs.length){g.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><p>Nem találtunk ilyen helyszínt.</p></div>';return;}
+  if(!vs.length){g.innerHTML=`<div class="empty"><div class="empty-icon">${ico('search','nico-lg')}</div><p>Nem találtunk ilyen helyszínt.</p></div>`;return;}
   g.innerHTML=vs.map(v=>{
     const tier=tierByLevel(v.level);
     return `
@@ -928,23 +1055,33 @@ function renderEvents(){
     return true;
   }).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const el=document.getElementById('eList');if(!el)return;
-  if(!evs.length){el.innerHTML='<div class="empty"><div class="empty-icon">📅</div><p>Nincs megjeleníthető esemény.</p></div>';return;}
+  if(!evs.length){el.innerHTML=`<div class="empty"><div class="empty-icon">${ico('calendar','nico-lg')}</div><p>Nincs megjeleníthető esemény.</p></div>`;return;}
   el.innerHTML=evs.map(e=>ecardHTML(e,DB.venues.find(v=>v.id===e.venueId))).join('');
 }
 function ecardHTML(e,venue){
   const d=e.date?new Date(e.date+'T12:00:00'):null;
   const day=d?d.getDate():'?';
   const mon=d?d.toLocaleDateString('hu-HU',{month:'short'}).replace('.','').toUpperCase():'';
-  return`<div class="ec">
+  return`<div class="ec" id="ec-${e.id}">
     <div class="edate"><div class="edate-d">${day}</div><div class="edate-m">${mon}</div></div>
     <div class="econt">
       ${venue?`<div class="evname">${x(venue.name)}</div>`:''}
       <div class="etitle">${x(e.name)}</div>
       ${e.desc?`<div class="edesc">${x(e.desc)}</div>`:''}
-      <div class="emeta"><span class="${e.isFree?'bfree':'bpaid'}">${e.isFree?'Ingyenes':'Fizetős'}</span>${e.time?`<span class="etime">⏰ ${e.time}</span>`:''}</div>
+      <div class="emeta"><span class="${e.isFree?'bfree':'bpaid'}">${e.isFree?'Ingyenes':'Fizetős'}</span>${e.time?`<span class="etime">${ico('clock')} ${e.time}</span>`:''}</div>
     </div>
-    ${e.link?`<button class="elink" onclick="window.open('${e.link}','_blank')">Megnézem →</button>`:''}
+    <div class="ec-acts">
+      ${e.link?`<button class="elink" onclick="window.open('${e.link}','_blank')">Megnézem →</button>`:''}
+      <button class="elink" onclick="shareEvent(${e.id})">${ico('share')} Megosztás</button>
+    </div>
   </div>`;
+}
+function shareEvent(id){
+  const e=DB.events.find(x=>x.id===id);if(!e)return;
+  const url=location.origin+location.pathname+'#event-'+id;
+  if(navigator.share){navigator.share({title:e.name,text:e.name+' — Hol a Tali?',url}).catch(()=>{});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>notify('Link másolva, indulhat a tali!')).catch(()=>notify('Nem sikerült másolni a linket.'));}
+  else{notify(url);}
 }
 
 // ═══════════════════════════════════════════════
@@ -952,7 +1089,7 @@ function ecardHTML(e,venue){
 // ═══════════════════════════════════════════════
 function renderBlogList(){
   const g=document.getElementById('blogGrid');if(!g)return;
-  if(!DB.posts.length){g.innerHTML='<div class="empty"><div class="empty-icon">📝</div><p>Még nincs blogbejegyzés.</p></div>';return;}
+  if(!DB.posts.length){g.innerHTML=`<div class="empty"><div class="empty-icon">${ico('doc','nico-lg')}</div><p>Még nincs blogbejegyzés.</p></div>`;return;}
   g.innerHTML=DB.posts.map(p=>{
     const d=p.publishedAt?new Date(p.publishedAt+'T12:00:00').toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric'}):'';
     return `<div class="blog-card" onclick="goPost(${p.id})">
@@ -1031,7 +1168,7 @@ async function delBlogPost(){
 // ═══════════════════════════════════════════════
 function renderGallery(){
   const g=document.getElementById('galGrid');if(!g)return;
-  if(!DB.gallery.length){g.innerHTML='<div class="empty"><div class="empty-icon">🖼️</div><p>Még nincs kép a galériában.</p></div>';return;}
+  if(!DB.gallery.length){g.innerHTML=`<div class="empty"><div class="empty-icon">${ico('image','nico-lg')}</div><p>Még nincs kép a galériában.</p></div>`;return;}
   g.innerHTML=DB.gallery.map(i=>`
     <div class="gal-item" onclick="openLightbox(${i.id})">
       <img src="${x(i.img)}" alt="${x(i.caption||'')}" loading="lazy">
@@ -1049,7 +1186,7 @@ function closeLightbox(){document.getElementById('lightbox').classList.remove('o
 function renderGalAdmin(){
   const g=document.getElementById('galAdminGrid');if(!g)return;
   g.innerHTML=DB.gallery.map(i=>`
-    <div class="gal-admin-item"><img src="${x(i.img)}" alt=""><button onclick="delGalleryImage(${i.id})" title="Törlés">✕</button></div>
+    <div class="gal-admin-item"><img src="${x(i.img)}" alt=""><button onclick="delGalleryImage(${i.id})" title="Törlés">${ico('close')}</button></div>
   `).join('');
 }
 async function uploadGalleryImage(ev){
@@ -1081,13 +1218,21 @@ async function delGalleryImage(id){
 // ═══════════════════════════════════════════════
 function renderPartnerek(){
   const tiers=(DB.settings.partner_tiers||DEFAULT_TIERS).slice().sort((a,b)=>a.level-b.level);
-  document.getElementById('pkGrid').innerHTML=tiers.map(t=>`
-    <div class="pcard" style="border-color:${t.color}55">
+  document.getElementById('pkGrid').innerHTML=tiers.map(t=>{
+    const lines=t.features||[];
+    let html='',buf=[];
+    const flush=()=>{if(buf.length){html+=`<ul class="pcard-feat">${buf.map(l=>`<li>${x(l)}</li>`).join('')}</ul>`;buf=[];}};
+    lines.forEach(l=>{
+      if(l.startsWith('- ')){buf.push(l.slice(2));}
+      else{flush();html+=`<p style="color:var(--muted2);font-size:13.5px;line-height:1.8;margin-bottom:4px">${x(l)}</p>`;}
+    });
+    flush();
+    return `<div class="pcard" style="border-color:${t.color}55">
       <div class="pcard-name" style="color:${t.color}">${x(t.name)}</div>
-      <ul class="pcard-feat">${(t.features||[]).map(f=>`<li>${x(f)}</li>`).join('')}</ul>
+      ${html}
       <button class="btn btn-pk" onclick="go('kapcsolat')">Legyél te is partnerünk →</button>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 // ═══════════════════════════════════════════════
@@ -1097,14 +1242,14 @@ function submitContact(ev){ev.preventDefault();notify('✓ Köszönjük! Hamaros
 function renderContactInfo(){
   const c=DB.settings.contact_info||DEFAULT_CONTACT;
   const el=document.getElementById('cContactInfo');if(!el)return;
-  el.innerHTML=`📧 ${x(c.email||'')}<br>📱 ${x(c.phone||'')}<br>📍 ${x(c.address||'')}`;
+  el.innerHTML=`${ico('mail')} ${x(c.email||'')}<br>${ico('phone')} ${x(c.phone||'')}<br>${ico('pin')} ${x(c.address||'')}`;
 }
 function renderSocials(){
   const s=DB.settings.socials||{};
-  const icons=[{key:'instagram',emoji:'📸',label:'Instagram'},{key:'facebook',emoji:'📘',label:'Facebook'},{key:'tiktok',emoji:'🎵',label:'TikTok'}];
+  const icons=[{key:'instagram',ic:'camera',label:'Instagram'},{key:'facebook',ic:'facebook',label:'Facebook'},{key:'tiktok',ic:'music',label:'TikTok'}];
   const el=document.getElementById('cSocials');if(!el)return;
   const avail=icons.filter(i=>s[i.key]);
-  el.innerHTML=avail.length?avail.map(i=>`<button class="sic" onclick="window.open('${x(s[i.key])}','_blank')" title="${i.label}">${i.emoji}</button>`).join(''):'';
+  el.innerHTML=avail.length?avail.map(i=>`<button class="sic" onclick="window.open('${x(s[i.key])}','_blank')" title="${i.label}">${ico(i.ic)}</button>`).join(''):'';
 }
 
 // ═══════════════════════════════════════════════
@@ -1127,7 +1272,7 @@ function renderAE(){
   }).join('');
 }
 function switchTab(t){
-  document.querySelectorAll('.atab').forEach((b,i)=>b.classList.toggle('on',['venues','events','blog','galeria','settings'][i]===t));
+  document.querySelectorAll('.atab').forEach((b,i)=>b.classList.toggle('on',['venues','events','blog','galeria','import','settings'][i]===t));
   document.querySelectorAll('.asec').forEach(s=>s.classList.remove('on'));
   document.getElementById('asec-'+t)?.classList.add('on');
 }
@@ -1145,17 +1290,22 @@ function fillSettingsForm(){
   document.getElementById('sVenueSub').value=u.venuesSubtitle||'';
   document.getElementById('sEventSub').value=u.eventsSubtitle||'';
   const t=DB.settings.theme||DEFAULT_THEME;
-  document.getElementById('sPink').value=t.pink||'#ff2d78';
-  document.getElementById('sCyan').value=t.cyan||'#00f5d4';
-  document.getElementById('sYellow').value=t.yellow||'#f5e642';
+  document.getElementById('sPink').value=t.pink||'#7CFF00';
+  document.getElementById('sCyan').value=t.cyan||'#F5FF00';
+  document.getElementById('sYellow').value=t.yellow||'#FF6A00';
+  document.getElementById('sNavBlend').value=(t.navBlend!==undefined&&t.navBlend!==null)?t.navBlend:50;
   document.getElementById('sFontH').value=t.fontHeading||'Syne';
   document.getElementById('sFontB').value=t.fontBody||'Poppins';
+  const ef=DB.settings.events_font||{};
+  document.getElementById('sEvFontH').value=ef.heading||'';
+  document.getElementById('sEvFontB').value=ef.body||'';
   const so=DB.settings.socials||{};
   document.getElementById('sIG').value=so.instagram||'';
   document.getElementById('sFB').value=so.facebook||'';
   document.getElementById('sTT').value=so.tiktok||'';
   renderFiltersAdmin();
   fillTiersAdmin();
+  renderIconAdmin();
 }
 async function saveContactIntro(){
   const v=document.getElementById('sContactIntro').value;
@@ -1170,8 +1320,12 @@ async function saveUiTexts(){
   if(await saveSettingsKey('ui_texts',v)){applyUiTexts(v);flashSaved('svTexts');}
 }
 async function saveTheme(){
-  const v={pink:document.getElementById('sPink').value,cyan:document.getElementById('sCyan').value,yellow:document.getElementById('sYellow').value,fontHeading:document.getElementById('sFontH').value,fontBody:document.getElementById('sFontB').value};
+  const v={pink:document.getElementById('sPink').value,cyan:document.getElementById('sCyan').value,yellow:document.getElementById('sYellow').value,navBlend:parseInt(document.getElementById('sNavBlend').value)||50,fontHeading:document.getElementById('sFontH').value,fontBody:document.getElementById('sFontB').value};
   if(await saveSettingsKey('theme',v)){applyTheme(v);flashSaved('svTheme');}
+}
+async function saveEventsFont(){
+  const v={heading:document.getElementById('sEvFontH').value||'',body:document.getElementById('sEvFontB').value||''};
+  if(await saveSettingsKey('events_font',v)){applyEventsFont();flashSaved('svEvFont');}
 }
 async function saveSocials(){
   const v={instagram:document.getElementById('sIG').value.trim(),facebook:document.getElementById('sFB').value.trim(),tiktok:document.getElementById('sTT').value.trim()};
@@ -1356,6 +1510,80 @@ async function delEvent(){
 }
 
 // ═══════════════════════════════════════════════
+// IMPORT & SZŰRÉS (helyettesíti a Google Maps scraper modult)
+// ═══════════════════════════════════════════════
+function normHeader(h){return String(h||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
+const COL_ALIASES={
+  name:['name','nev','helyszin','cegnev'],
+  category:['category','kategoria','tipus','type'],
+  rating:['rating','ertekeles','avgrating','stars'],
+  reviews:['reviews','reviewcount','ertekelesszam','ratingcount'],
+  price:['price','pricelevel','arkategoria','ar'],
+  address:['address','cim'],
+  phone:['phone','telefon','telefonszam'],
+  email:['email'],
+  instagram:['instagram','ig'],
+  tiktok:['tiktok'],
+  facebook:['facebook','fb'],
+  website:['website','weboldal','url','link']
+};
+const INCLUDE_CATS=['szabadulószoba','szabadulo szoba','escape room','tarsasjatek kavezo','társasjáték kávézó','board game','teahaz','teaház','vr park','minigolf','tematikus bar','tematikus bár','kozossegi ter','közösségi tér'].map(normHeader);
+const EXCLUDE_CATS=['etterem','étterem','restaurant','pizzeria','pizzéria','bisztro','bisztró','kocsma','pub'].map(normHeader);
+const ADULT_KEYWORDS=['sex','erotik','adult','18+','strip','xxx','felnott','felnőtt'].map(normHeader);
+function mapImportRow(row){
+  const out={};const keys=Object.keys(row);
+  for(const field in COL_ALIASES){
+    const alias=COL_ALIASES[field].find(a=>keys.some(k=>normHeader(k)===a));
+    if(alias){const realKey=keys.find(k=>normHeader(k)===alias);out[field]=row[realKey];}
+  }
+  return out;
+}
+function passesImportFilter(row){
+  const cat=normHeader(row.category),name=normHeader(row.name);
+  if(ADULT_KEYWORDS.some(k=>cat.includes(k)||name.includes(k)))return{ok:false,reason:'Felnőtt tartalom gyanús'};
+  if(EXCLUDE_CATS.some(k=>cat.includes(k)))return{ok:false,reason:'Kizárt kategória'};
+  if(!INCLUDE_CATS.some(k=>cat.includes(k)))return{ok:false,reason:'Nem célzott kategória'};
+  const rating=parseFloat(String(row.rating||'').replace(',','.'));
+  if(isNaN(rating)||rating<3.5)return{ok:false,reason:'Alacsony értékelés'};
+  const reviews=parseInt(String(row.reviews||'').replace(/\D/g,''));
+  if(isNaN(reviews)||reviews<25||reviews>1500)return{ok:false,reason:'Értékelésszám tartományon kívül'};
+  const price=String(row.price||'').trim();
+  const dollarCount=(price.match(/\$/g)||[]).length;
+  const priceLevel=dollarCount||(normHeader(price)==='olcso'?1:normHeader(price)==='kozepes'?2:0);
+  if(priceLevel<1||priceLevel>2)return{ok:false,reason:'Árkategória nem megfelelő'};
+  return{ok:true};
+}
+let importResults=[];
+function handleImportFile(ev){
+  const file=ev.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+    const sheet=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(sheet,{defval:''});
+    importResults=rows.map(mapImportRow).map(r=>({...r,...passesImportFilter(r)}));
+    renderImportPreview();
+  };
+  reader.readAsArrayBuffer(file);
+}
+function renderImportPreview(){
+  const passed=importResults.filter(r=>r.ok),failed=importResults.filter(r=>!r.ok);
+  document.getElementById('impSummary').textContent=`${passed.length} db megfelelt a szűrőknek, ${failed.length} db kiesett (${importResults.length} db összesen).`;
+  document.getElementById('impTable').innerHTML=importResults.slice(0,100).map(r=>`
+    <tr style="opacity:${r.ok?1:.45}"><td>${x(r.name||'—')}</td><td>${x(r.category||'—')}</td><td>${x(r.rating||'—')}</td><td>${x(r.reviews||'—')}</td><td>${x(r.price||'—')}</td>
+    <td>${r.ok?ico('check'):x(r.reason)}</td></tr>
+  `).join('');
+}
+function downloadFilteredExcel(){
+  const rows=importResults.filter(r=>r.ok);
+  if(!rows.length){alert('Nincs szűrt találat a letöltéshez — tölts fel egy fájlt előbb.');return;}
+  const ws=XLSX.utils.json_to_sheet(rows.map(r=>({Név:r.name,Kategória:r.category,Cím:r.address,Értékelés:r.rating,Értékelésszám:r.reviews,Árkategória:r.price,Telefon:r.phone,Email:r.email,Instagram:r.instagram,TikTok:r.tiktok,Facebook:r.facebook,Weboldal:r.website})));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Szűrt helyszínek');
+  XLSX.writeFile(wb,'holatali-szurt-helyszinek.xlsx');
+}
+
+// ═══════════════════════════════════════════════
 // HELPERS
 // ═══════════════════════════════════════════════
 function x(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -1373,11 +1601,14 @@ async function initApp(){
   await loadAllData();
   applyTheme(DB.settings.theme||DEFAULT_THEME);
   applyUiTexts(DB.settings.ui_texts||DEFAULT_UI_TEXTS);
+  applyEventsFont();
+  hydrateIcons();
   renderMapFilters();
   renderSocials();
   const h=location.hash.replace('#','');
   if(h.startsWith('venue-'))goVenue(parseInt(h.slice(6)),false);
   else if(h.startsWith('post-'))goPost(parseInt(h.slice(5)),false);
+  else if(h.startsWith('event-'))goEventAnchor(parseInt(h.slice(6)),false);
   else if(h&&document.getElementById('page-'+h))go(h,false);
   else go('home',false);
 }
